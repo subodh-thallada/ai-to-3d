@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: Protoforge",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Signal Blue", "canonical": "oklch(66.2% 0.179 265)", "tonalRamp": ["#01003e", "#041865", "#19398f", "#3259bb", "#4d7be8", "#6ea0ff", "#95c6ff", "#bdedff"] },
+      "accent-2": { "role": "primary", "displayName": "Lifted Blue", "canonical": "oklch(73.0% 0.139 266)", "tonalRamp": ["#010330", "#0e1f55", "#263d7c", "#415da5", "#5d7fcf", "#7ca1fc", "#a1c7ff", "#c8edff"] },
+      "cyan": { "role": "secondary", "displayName": "Instrument Cyan", "canonical": "oklch(77.1% 0.108 225)", "tonalRamp": ["#000f20", "#002b40", "#004a62", "#0e6b87", "#328eae", "#51b3d6", "#78d8fc", "#a5fdff"] },
+      "ok": { "role": "tertiary", "displayName": "Pass Green", "canonical": "oklch(76.2% 0.154 159)", "tonalRamp": ["#001500", "#00330f", "#00542a", "#007646", "#009b63", "#31c182", "#64e6a6", "#96ffce"] },
+      "warn": { "role": "tertiary", "displayName": "Caution Amber", "canonical": "oklch(78.2% 0.158 72)", "tonalRamp": ["#210000", "#431600", "#673300", "#8d5100", "#b57100", "#de9308", "#ffb746", "#ffde7b"] },
+      "bad": { "role": "tertiary", "displayName": "Fault Red", "canonical": "oklch(65.6% 0.193 26)", "tonalRamp": ["#310000", "#590000", "#830009", "#ae2527", "#dc4643", "#ff6d65", "#ff988d", "#ffc2b6"] },
+      "bg": { "role": "neutral", "displayName": "Graphite Ground", "canonical": "oklch(17.3% 0.004 264)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "oklch(20.0% 0.004 264)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "panel-2": { "role": "neutral", "displayName": "Panel Raised", "canonical": "oklch(22.7% 0.006 271)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "panel-3": { "role": "neutral", "displayName": "Panel Pressed", "canonical": "oklch(26.1% 0.008 275)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "line": { "role": "neutral", "displayName": "Rule", "canonical": "oklch(27.3% 0.007 275)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "line-strong": { "role": "neutral", "displayName": "Rule Strong", "canonical": "oklch(33.3% 0.009 268)", "tonalRamp": ["#0f1012", "#151618", "#1b1c1f", "#232428", "#26272b", "#34363b", "#45474d", "#8a8b93"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(94.7% 0.003 286)", "tonalRamp": ["#0b0b0c", "#252526", "#424243", "#616163", "#828284", "#a5a5a7", "#c9c9cb", "#eeeef0"] },
+      "ink-dim": { "role": "neutral", "displayName": "Ink Dim", "canonical": "oklch(71.4% 0.010 280)", "tonalRamp": ["#0a0b0f", "#24252a", "#414147", "#606167", "#818288", "#a3a4ab", "#c7c9d0", "#edeef5"] },
+      "ink-faint": { "role": "neutral", "displayName": "Ink Faint", "canonical": "oklch(63.8% 0.012 280)", "tonalRamp": ["#0a0b10", "#24242b", "#414148", "#606168", "#81828a", "#a3a4ad", "#c7c8d1", "#edeef7"] },
+      "studio-backdrop-center": { "role": "neutral", "displayName": "Studio Backdrop (centre)", "canonical": "oklch(48.2% 0 0)", "tonalRamp": ["#1c1c1c", "#3b3b3b", "#5e5e5e"] },
+      "studio-backdrop-edge": { "role": "neutral", "displayName": "Studio Backdrop (edge)", "canonical": "oklch(22.6% 0 0)", "tonalRamp": ["#1c1c1c", "#3b3b3b", "#5e5e5e"] },
+      "feature-edge": { "role": "neutral", "displayName": "Feature Edge", "canonical": "oklch(72.5% 0.011 267)", "tonalRamp": ["#090b10", "#23252a", "#3f4248", "#5e6167", "#7f8289", "#a2a5ac", "#c6c9d0", "#ebeef6"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The single Studio headline; 28px below sm, 34px above." },
+      "headline": { "displayName": "Headline", "purpose": "Project name in the project header; Studio prompt text." },
+      "title": { "displayName": "Title", "purpose": "Section titles and table headings." },
+      "stat": { "displayName": "Stat", "purpose": "Inspector summary numbers, tabular." },
+      "body": { "displayName": "Body", "purpose": "Rows, disclosure bodies, alerts." },
+      "label": { "displayName": "Label", "purpose": "Sentence-case metadata, metric labels, column heads, counts." },
+      "mono": { "displayName": "Mono", "purpose": "Measurements, part numbers, ids, code and the log feed." }
+    },
+    "shadows": [
+      { "name": "prompt-lift", "value": "0 8px 30px rgba(0,0,0,0.35)", "purpose": "The Studio prompt box." },
+      { "name": "popover", "value": "0 12px 32px rgba(0,0,0,0.5)", "purpose": "Dropdowns and the services menu." },
+      { "name": "drawer", "value": "8px 0 24px rgba(0,0,0,0.45)", "purpose": "The mobile pipeline slide-over." },
+      { "name": "float-sm", "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)", "purpose": "Tailwind shadow-lg: the log Latest pill and inline error bubbles." },
+      { "name": "canvas-glass", "value": "background: rgba(0,0,0,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1)", "purpose": "Chrome floating over the 3D canvas only." },
+      { "name": "render-contact-shadow", "value": "ContactShadows opacity 0.7, blur 2.8, scale radius*5, far radius*1.6, 512px", "purpose": "Grounds the model in the studio viewer." },
+      { "name": "render-ao", "value": "N8AO halfRes, aoRadius radius*0.12, distanceFalloff radius*0.04, intensity 1, quality medium", "purpose": "Ambient occlusion on the model." }
+    ],
+    "motion": [
+      { "name": "color-transition", "value": "transition-colors 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "All control hover states; colour only, no movement." },
+      { "name": "rail-width", "value": "width 200ms", "purpose": "Pipeline rail collapse and expand." },
+      { "name": "progress", "value": "width 500ms", "purpose": "Pipeline progress bar." },
+      { "name": "score-ring", "value": "stroke-dashoffset 600ms ease", "purpose": "Review score ring fill." },
+      { "name": "chevron", "value": "rotate 90deg on details[open]", "purpose": "Disclosure rows." },
+      { "name": "auto-rotate", "value": "OrbitControls autoRotateSpeed 0.7, damping 0.1", "purpose": "Slow idle turntable; stops when exploded." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in a region: Generate, Refine, Download STEP.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/></svg>Refine</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; font: 500 12px/1 Inter, ui-sans-serif, system-ui, sans-serif; color: #fff; background: var(--color-accent, #5b8cff); border: 1px solid var(--color-accent, #5b8cff); border-radius: 6px; cursor: pointer; outline: none; transition: background-color 150ms, border-color 150ms; } .ds-btn-primary:hover { background: var(--color-accent-2, #7ea4ff); border-color: var(--color-accent-2, #7ea4ff); } .ds-btn-primary:focus-visible { box-shadow: 0 0 0 2px rgba(91,140,255,0.6); } .ds-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: Retry, Buy, Build STEP / STL.",
+      "html": "<button class=\"ds-btn-secondary\">Retry</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; font: 400 12px/1 Inter, ui-sans-serif, system-ui, sans-serif; color: var(--color-ink, #ededef); background: var(--color-panel-2, #1b1c1f); border: 1px solid var(--color-line-strong, #34363b); border-radius: 6px; cursor: pointer; outline: none; transition: background-color 150ms; } .ds-btn-secondary:hover { background: var(--color-panel-3, #232428); } .ds-btn-secondary:focus-visible { box-shadow: 0 0 0 2px rgba(91,140,255,0.6); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet utility action such as refresh.",
+      "html": "<button class=\"ds-btn-ghost\" aria-label=\"Refresh\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg></button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px; color: var(--color-ink-dim, #a1a2a9); background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; outline: none; transition: background-color 150ms, color 150ms; } .ds-btn-ghost:hover { background: var(--color-panel-2, #1b1c1f); color: var(--color-ink, #ededef); } .ds-btn-ghost:focus-visible { box-shadow: 0 0 0 2px rgba(91,140,255,0.6); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Refine field, buyer email, price.",
+      "html": "<input class=\"ds-input\" placeholder=\"Describe a change…\" />",
+      "css": ".ds-input { height: 32px; width: 280px; padding: 0 10px; font: 400 12.5px Inter, ui-sans-serif, system-ui, sans-serif; color: var(--color-ink, #ededef); background: var(--color-panel-2, #1b1c1f); border: 1px solid var(--color-line-strong, #34363b); border-radius: 6px; outline: none; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--color-ink-faint, #8a8b93); } .ds-input:focus { border-color: rgba(91,140,255,0.6); box-shadow: 0 0 0 2px rgba(91,140,255,0.15); }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter toggle with optional mono count; active state uses the accent tint.",
+      "html": "<div style=\"display:flex;gap:6px\"><button class=\"ds-chip\" aria-pressed=\"true\">Mechanical<span class=\"ds-chip-count\">42</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Electronics<span class=\"ds-chip-count\">18</span></button></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; font: 400 11.5px Inter, ui-sans-serif, system-ui, sans-serif; color: var(--color-ink-dim, #a1a2a9); background: var(--color-panel-2, #1b1c1f); border: 1px solid var(--color-line-strong, #34363b); border-radius: 9999px; cursor: pointer; outline: none; transition: background-color 150ms, color 150ms; } .ds-chip:hover { color: var(--color-ink, #ededef); background: var(--color-panel-3, #232428); } .ds-chip[aria-pressed=\"true\"] { color: var(--color-accent, #5b8cff); background: rgba(91,140,255,0.12); border-color: rgba(91,140,255,0.6); } .ds-chip:focus-visible { box-shadow: 0 0 0 2px rgba(91,140,255,0.6); } .ds-chip-count { font: 400 10px 'JetBrains Mono', ui-monospace, monospace; color: var(--color-ink-faint, #8a8b93); } .ds-chip[aria-pressed=\"true\"] .ds-chip-count { color: rgba(91,140,255,0.8); }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Project state: Queued, Running (pinging accent dot), Complete, Failed.",
+      "html": "<div style=\"display:flex;gap:6px\"><span class=\"ds-pill ds-pill-running\"><span class=\"ds-dot\"></span>Running</span><span class=\"ds-pill ds-pill-done\"><span class=\"ds-dot\"></span>Complete</span><span class=\"ds-pill ds-pill-error\"><span class=\"ds-dot\"></span>Failed</span></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; font: 500 11px Inter, ui-sans-serif, system-ui, sans-serif; border: 1px solid; border-radius: 9999px; } .ds-dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; } .ds-pill-running { color: #5b8cff; border-color: rgba(91,140,255,0.4); background: rgba(91,140,255,0.1); } .ds-pill-done { color: #3ecf8e; border-color: rgba(62,207,142,0.35); background: rgba(62,207,142,0.1); } .ds-pill-error { color: #f0544f; border-color: rgba(240,84,79,0.4); background: rgba(240,84,79,0.1); }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Project view tabs with a 2px accent underline on the active tab.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" aria-selected=\"true\">Overview</button><button class=\"ds-tab\">CAD</button><button class=\"ds-tab\">Electronics</button><button class=\"ds-tab\">BOM</button></div>",
+      "css": ".ds-tabs { display: flex; height: 36px; gap: 2px; padding: 0 8px; background: var(--color-panel, #151618); border-bottom: 1px solid var(--color-line, #26272b); } .ds-tab { position: relative; display: inline-flex; align-items: center; padding: 0 12px; font: 400 12.5px Inter, ui-sans-serif, system-ui, sans-serif; color: var(--color-ink-dim, #a1a2a9); background: none; border: 0; cursor: pointer; outline: none; transition: color 150ms; } .ds-tab:hover { color: var(--color-ink, #ededef); } .ds-tab:focus-visible { background: var(--color-panel-2, #1b1c1f); } .ds-tab[aria-selected=\"true\"] { color: var(--color-ink, #ededef); } .ds-tab[aria-selected=\"true\"]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; border-radius: 9999px; background: var(--color-accent, #5b8cff); }"
+    },
+    {
+      "name": "Inspector Section",
+      "kind": "card",
+      "refersTo": "inspector-section",
+      "description": "One block of the 300px inspector: sentence-case title and a 2x2 grid of tabular stats.",
+      "html": "<section class=\"ds-insp\"><h3 class=\"ds-insp-title\">Summary</h3><dl class=\"ds-insp-grid\"><div><dt>Parts</dt><dd>179</dd></div><div><dt>BOM cost</dt><dd>$345.33</dd></div><div><dt>Mass</dt><dd>412 g</dd></div><div><dt>Review</dt><dd style=\"color:#f5a524\">66<span class=\"ds-unit\">/100</span></dd></div></dl></section>",
+      "css": ".ds-insp { width: 300px; padding: 16px; background: var(--color-panel, #151618); border-bottom: 1px solid var(--color-line, #26272b); font-family: Inter, ui-sans-serif, system-ui, sans-serif; } .ds-insp-title { margin: 0 0 10px; font-size: 12px; font-weight: 500; color: var(--color-ink-dim, #a1a2a9); } .ds-insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; } .ds-insp-grid dt { font-size: 11.5px; color: var(--color-ink-faint, #8a8b93); } .ds-insp-grid dd { margin: 2px 0 0; font-size: 17px; font-weight: 500; letter-spacing: -0.025em; color: var(--color-ink, #ededef); font-variant-numeric: tabular-nums; } .ds-unit { font-size: 13px; color: var(--color-ink-faint, #8a8b93); }"
+    },
+    {
+      "name": "Viewer Toolbar",
+      "kind": "custom",
+      "description": "Canvas-glass segmented toolbar floating over the studio viewer.",
+      "html": "<div style=\"padding:24px;background:radial-gradient(circle at 50% 41%,#5e5e5e,#3b3b3b 50%,#1c1c1c)\"><div class=\"ds-vtool\" role=\"toolbar\"><button>Fit</button><button aria-pressed=\"false\">Explode</button><button aria-pressed=\"true\">Edges</button></div></div>",
+      "css": ".ds-vtool { display: inline-flex; padding: 2px; background: rgba(0,0,0,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; } .ds-vtool button { height: 28px; padding: 0 10px; font: 400 12px Inter, ui-sans-serif, system-ui, sans-serif; color: var(--color-ink-dim, #a1a2a9); background: none; border: 0; border-radius: 4px; cursor: pointer; outline: none; } .ds-vtool button:hover { color: var(--color-ink, #ededef); } .ds-vtool button[aria-pressed=\"true\"] { color: var(--color-ink, #ededef); background: rgba(255,255,255,0.12); } .ds-vtool button:focus-visible { box-shadow: 0 0 0 2px rgba(91,140,255,0.6); }"
+    },
+    {
+      "name": "Disclosure Row",
+      "kind": "custom",
+      "description": "Collapsed long-form brief content with a rotating chevron and a count.",
+      "html": "<details class=\"ds-disc\"><summary><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>Requirements<span class=\"ds-disc-count\">7</span></summary><div class=\"ds-disc-body\">Battery life of at least 8 hours at nominal volume.</div></details>",
+      "css": ".ds-disc { width: 300px; background: var(--color-panel, #151618); border-bottom: 1px solid var(--color-line, #26272b); font-family: Inter, ui-sans-serif, system-ui, sans-serif; } .ds-disc summary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 12.5px; color: var(--color-ink, #ededef); list-style: none; cursor: pointer; outline: none; } .ds-disc summary::-webkit-details-marker { display: none; } .ds-disc summary:hover, .ds-disc summary:focus-visible { background: var(--color-panel-2, #1b1c1f); } .ds-disc summary svg { color: var(--color-ink-faint, #8a8b93); transition: transform 150ms; } .ds-disc[open] summary svg { transform: rotate(90deg); } .ds-disc-count { margin-left: auto; font-size: 11.5px; color: var(--color-ink-faint, #8a8b93); font-variant-numeric: tabular-nums; } .ds-disc-body { padding: 2px 16px 14px; font-size: 12.5px; line-height: 1.625; color: var(--color-ink-dim, #a1a2a9); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Bench",
+    "overview": "Protoforge is a category-standard dark CAD workspace built to the craft of Linear and Zoo.dev. The screen is a graphite workbench with one object under a studio light: the 3D model takes about 70% of the width at full height, and everything else (header, pipeline rail, tabs, a 300px inspector) is small, quiet and dense. Chrome is meant to be read at a glance, not admired.\n\nDensity is high and type is small. Controls are 24 to 36px tall, text sits between 10.5px and 13.5px, and numbers, states and files are favoured over prose. Long generated text is held behind sentence-case disclosure rows. Colour is reserved: the ground is neutral graphite, and one cool blue marks the primary action, the selection and the live state. Green, amber and red appear only to report a state.\n\nThe signature is the render itself: a soft key, fill and rim rig with environment lightformers, N8AO ambient occlusion, a grounded contact shadow, SMAA, neutral tone mapping, crisp thin feature edges, and a radial graphite backdrop that pools light behind the model.",
+    "keyCharacteristics": [
+      "Neutral graphite ground with panels one step lighter, divided by 1px rules.",
+      "One cool-blue accent; state colours carry meaning only.",
+      "Inter for all interface text, JetBrains Mono for measurements, part numbers, counts and logs.",
+      "Small controls with 6px radii, standard underline tabs, segmented controls and ghost buttons.",
+      "The model is lit like a product shot, never shown as a flat viewport."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Signal Blue marks the primary action, the selection or the live state. If an element is none of those, it is not blue.", "section": "colors" },
+      { "name": "The Meaning-Only Rule", "body": "Green, amber and red always report a state, usually as a tint: text in the state colour, a border at 35 to 40% alpha and a fill at 10%. They are never used for decoration or emphasis.", "section": "colors" },
+      { "name": "The Neutral Ground Rule", "body": "Every surface is a neutral graphite step (bg, panel, panel-2, panel-3). Depth comes from stepping one panel lighter, not from tinting a surface blue-black.", "section": "colors" },
+      { "name": "The Measured Mono Rule", "body": "Mono is for measurements, part numbers, ids, code and logs. A sentence set in mono is wrong.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Every number that can change or line up in a column uses tabular figures (`tabular-nums`; mono is tabular by default).", "section": "typography" },
+      { "name": "The Flat Panel Rule", "body": "Panels, cards and inspector sections never cast shadows. A shadow means the element floats over other content.", "section": "elevation" },
+      { "name": "The Canvas Glass Rule", "body": "Translucent, blurred chrome is used only over the 3D canvas. Everywhere else, surfaces are opaque panels.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do let the model take the remaining width at full height on any page where a finished project is shown, and keep the inspector at 300px.",
+      "Do reserve Signal Blue (#5b8cff) for the primary action, the selection and the live state.",
+      "Do tint state colours with the standard formula: state-colour text, a 35 to 40% border and a 10% fill.",
+      "Do use Inter for interface text and JetBrains Mono only for measurements, part numbers, ids and logs, with tabular figures on every changing number.",
+      "Do collapse long generated prose behind a Disclosure row with a count.",
+      "Do keep controls between 24 and 36px tall with 6px corners and a 1px border on every variant.",
+      "Do light every 3D view with the studio rig: lightformers, ambient occlusion, a contact shadow, neutral tone mapping and the graded backdrop."
+    ],
+    "donts": [
+      "Don't put shadows on panels, cards or inspector sections. Shadows are for floating layers only, and they are always soft and black.",
+      "Don't tint surfaces blue-black. Every surface is a neutral graphite step.",
+      "Don't use green, amber or red to decorate or emphasise. They report state only.",
+      "Don't use translucent or blurred chrome anywhere except over the 3D canvas.",
+      "Don't show model ids, token counts or other run internals in the primary view. They belong in tooltips or the log.",
+      "Don't render the model on a flat colour without lighting, occlusion and edges."
+    ]
+  }
+}
