@@ -39,7 +39,7 @@ function NotFound() {
 export default function App() {
   const location = useLocation();
   return (
-    <div className="flex h-full min-w-[1024px] flex-col bg-bg text-[13px] text-ink">
+    <div className="flex h-full flex-col bg-bg text-[13px] text-ink">
       <TopNav />
       <main className="relative min-h-0 flex-1">
         <ErrorBoundary label="This page" resetKey={location.pathname}>

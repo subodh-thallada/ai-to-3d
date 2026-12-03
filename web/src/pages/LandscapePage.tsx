@@ -63,7 +63,7 @@ function CompanyCard({ c, highlighted }: { c: LandscapeCompany; highlighted: boo
       )}
       {c.protoforgeIntegration && (
         <div className="mt-auto pt-3">
-          <div className="rounded-md border-l-2 border-accent bg-accent/[0.06] px-2.5 py-1.5 text-[12px] leading-snug text-ink-dim">
+          <div className="rounded-md border border-accent/25 bg-accent/[0.06] px-2.5 py-1.5 text-[12px] leading-snug text-ink-dim">
             <span className="mr-1 font-medium text-accent">In Protoforge:</span>
             {c.protoforgeIntegration}
           </div>
@@ -110,7 +110,7 @@ export default function LandscapePage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-8 pt-10 pb-16">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 pt-8 pb-16 sm:px-8 sm:pt-10">
         <header>
           <div className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">Industry landscape</div>
           <h1 className="mt-1.5 text-[26px] font-semibold tracking-tight text-ink">Who is turning AI into physical products</h1>
@@ -189,7 +189,7 @@ export default function LandscapePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search companies…"
                 aria-label="Search companies"
-                className="h-7 w-[220px] rounded-md border border-line-strong bg-panel-2 pr-7 pl-7 text-[12px] text-ink placeholder:text-ink-faint outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                className="h-7 w-[min(220px,70vw)] rounded-md border border-line-strong bg-panel-2 pr-7 pl-7 text-[12px] text-ink placeholder:text-ink-faint outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
               />
               {query && (
                 <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-ink-faint hover:text-ink">
@@ -205,7 +205,7 @@ export default function LandscapePage() {
               </EmptyState>
             </Card>
           ) : (
-            <div className="grid grid-cols-2 gap-3 2xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {visible.map((c) => (
                 <CompanyCard key={c.name} c={c} highlighted={highlight === c.name} />
               ))}

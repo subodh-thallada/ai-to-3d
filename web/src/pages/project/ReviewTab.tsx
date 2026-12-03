@@ -39,11 +39,11 @@ export function ReviewTab({ review }: { review: ReviewReport }) {
   const m = review.metrics ?? ({} as Partial<ReviewReport["metrics"]>);
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-5">
-      <Card className="flex items-center gap-6 p-5">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-3 sm:p-5">
+      <Card className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:gap-6 sm:p-5">
         <ScoreRing score={review.score} size={120} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="text-[15px] font-semibold text-ink">Engineering review</h2>
             <span className="text-[12px] text-ink-faint">
               {fmtNum(checks.length)} checks · <span className="text-ok">{counts.pass} pass</span> · <span className="text-warn">{counts.warn} warn</span> · <span className="text-bad">{counts.fail} fail</span>
@@ -62,7 +62,7 @@ export function ReviewTab({ review }: { review: ReviewReport }) {
 
       <div>
         <SectionTitle>Metrics</SectionTitle>
-        <div className="grid grid-cols-5 gap-2.5 2xl:grid-cols-9">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9">
           <Metric label="Parts" value={fmtNum(m.partCount)} />
           <Metric label="Joints" value={fmtNum(m.jointCount)} />
           <Metric label="BOM lines" value={fmtNum(m.bomLineCount)} />
@@ -75,7 +75,7 @@ export function ReviewTab({ review }: { review: ReviewReport }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <SectionTitle
             right={

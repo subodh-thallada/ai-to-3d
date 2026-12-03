@@ -168,15 +168,15 @@ export function BomTab({ bom, cad, productName, research }: { bom: BomItem[]; ca
   };
 
   return (
-    <div className="flex flex-col gap-5 p-5">
-      <div className="grid grid-cols-4 gap-2.5">
+    <div className="flex flex-col gap-5 p-3 sm:p-5">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <Metric label="Grand total" value={fmtUsd(total)} sub={`${fmtNum(bom.length)} lines · ${fmtNum(totalQty)} pieces`} valueClass="text-accent" />
         <Metric label="Total mass" value={fmtMass(mass || undefined)} sub={mass ? "from BOM unit masses" : "no masses listed"} />
         <Metric label="Most expensive line" value={fmtUsd(Math.max(0, ...bom.map((b) => (b.qty || 0) * (b.unitPrice || 0))))} sub={[...bom].sort((a, b) => b.qty * b.unitPrice - a.qty * a.unitPrice)[0]?.name} />
         <Metric label="Linked to CAD" value={`${fmtNum(bom.filter((b) => cadCount.has(b.id)).length)} / ${fmtNum(bom.length)}`} sub="lines with 3D parts" />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
         <div className="min-w-0">
           <div className="mb-2.5 flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -186,7 +186,7 @@ export function BomTab({ bom, cad, productName, research }: { bom: BomItem[]; ca
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search parts, numbers, specs…"
                 aria-label="Search BOM"
-                className="h-7 w-[240px] rounded-md border border-line-strong bg-panel-2 pr-7 pl-7 text-[12px] text-ink placeholder:text-ink-faint outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                className="h-7 w-[min(240px,70vw)] rounded-md border border-line-strong bg-panel-2 pr-7 pl-7 text-[12px] text-ink placeholder:text-ink-faint outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
               />
               {query && (
                 <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-ink-faint hover:text-ink">

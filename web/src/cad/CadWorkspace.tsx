@@ -259,7 +259,7 @@ export function CadWorkspace({ model, bom, electronics, highlightIds, selectedId
     <div className={`flex h-full w-full min-h-0 min-w-0 overflow-hidden bg-bg text-[12px] text-ink ${className ?? ""}`}>
       {/* ------------------------------ part tree ------------------------------ */}
       {leftOpen ? (
-        <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-panel">
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-panel md:flex">
           <div className="flex h-9 items-center gap-2 border-b border-line px-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-dim">Parts</span>
             <span className="font-mono text-[11px] text-ink-faint">{parts.length}</span>
@@ -497,7 +497,7 @@ export function CadWorkspace({ model, bom, electronics, highlightIds, selectedId
 
       {/* ------------------------------ inspector ------------------------------ */}
       {rightOpen ? (
-        <aside className="flex w-72 shrink-0 flex-col border-l border-line bg-panel">
+        <aside className="hidden w-72 shrink-0 flex-col border-l border-line bg-panel lg:flex">
           <div className="flex h-9 items-center border-b border-line px-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-dim">Inspector</span>
             {selected ? (

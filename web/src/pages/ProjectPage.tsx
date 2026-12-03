@@ -21,6 +21,7 @@ import { PipelinePanel } from "../components/PipelinePanel";
 import { CadWorkspace, ElectronicsWorkspace } from "../components/lazy3d";
 import { AgentStatusIcon, Badge, Button, EmptyState, Skeleton, Spinner, StatusPill, WorkingState } from "../components/ui";
 import { cn, fmtDateTime, fmtRelative } from "../lib/format";
+import { useMediaQuery } from "../lib/hooks";
 import { stageStatus } from "../lib/metrics";
 import { OverviewTab } from "./project/OverviewTab";
 import { FirmwareTab } from "./project/FirmwareTab";
@@ -91,7 +92,7 @@ function RefineForm({ project, onStarted }: { project: Project; onStarted: () =>
   };
 
   return (
-    <form onSubmit={submit} className="relative flex w-[min(420px,36vw)] shrink-0 items-center gap-1.5">
+    <form onSubmit={submit} className="relative flex w-full items-center gap-1.5 md:w-[min(420px,36vw)] md:shrink-0">
       <label htmlFor="refine" className="sr-only">
         Describe a change
       </label>
@@ -121,14 +122,18 @@ function Header({ project, live, onRefineStarted }: { project: Project; live: { 
   const b = project.brief;
   const revisions = project.revisions ?? [];
   return (
-    <div className="flex shrink-0 items-center gap-4 border-b border-line bg-panel px-4 py-2.5">
-      <div className="min-w-0 flex-1">
+    <div className="flex shrink-0 flex-col gap-2.5 border-b border-line bg-panel px-3 py-2.5 sm:px-4 md:flex-row md:items-center md:gap-4">
+      <div className="min-w-0 flex-1 self-stretch md:self-auto">
         <div className="flex min-w-0 items-center gap-2.5">
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink" title={project.prompt}>
             {b?.name ?? project.prompt}
           </h1>
           <StatusPill status={project.status} />
-          {b?.category && <Badge>{b.category}</Badge>}
+          {b?.category && (
+            <span className="hidden sm:contents">
+              <Badge>{b.category}</Badge>
+            </span>
+          )}
           {revisions.length > 0 && (
             <Badge tone="cyan" title={revisions.map((r, i) => `Rev ${i + 1} · ${fmtDateTime(r.at)}: ${r.instruction}`).join("\n")}>
               <History size={10} className="mr-1" />
@@ -138,8 +143,8 @@ function Header({ project, live, onRefineStarted }: { project: Project; live: { 
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] text-ink-dim">
           <span className="truncate">{b ? b.tagline : <span className="text-ink-faint">“{project.prompt}”</span>}</span>
-          <span className="shrink-0 text-ink-faint">·</span>
-          <span className="shrink-0 text-ink-faint" title={fmtDateTime(project.createdAt)}>
+          <span className="hidden shrink-0 text-ink-faint sm:inline">·</span>
+          <span className="hidden shrink-0 text-ink-faint sm:inline" title={fmtDateTime(project.createdAt)}>
             created {fmtRelative(project.createdAt)}
           </span>
           {(project.status === "running" || project.status === "queued") && (
@@ -262,10 +267,10 @@ function LoadingPage() {
       <div className="flex items-center gap-3 border-b border-line bg-panel px-4 py-3">
         <Skeleton className="h-5 w-64" />
         <Skeleton className="h-5 w-16 rounded-full" />
-        <Skeleton className="ml-auto h-8 w-[360px]" />
+        <Skeleton className="ml-auto hidden h-8 w-[360px] md:block" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="w-[300px] space-y-2 border-r border-line p-3">
+        <div className="hidden w-[300px] space-y-2 border-r border-line p-3 lg:block">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="h-9" />
           ))}
@@ -296,7 +301,11 @@ export default function ProjectPage() {
   const logs = isDemo ? (demo?.logs ?? []) : stream.logs;
   const { notFound, error } = stream;
   const [params, setParams] = useSearchParams();
-  const [railCollapsed, setRailCollapsed] = useState(readRail);
+  const [railPref, setRailPref] = useState(readRail);
+  // Below lg the pipeline is a slide-over drawer that starts closed; the desktop preference is kept separately.
+  const narrow = useMediaQuery("(max-width: 1023px)");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const railCollapsed = narrow ? !drawerOpen : railPref;
 
   const tabParam = params.get("tab") as TabId | null;
   const tab: TabId = tabParam && TABS.some((t) => t.id === tabParam) ? tabParam : "overview";
@@ -322,11 +331,20 @@ export default function ProjectPage() {
     };
   }, [project?.brief?.name]);
 
-  const toggleRail = () =>
-    setRailCollapsed((c) => {
+  const toggleRail = () => {
+    if (narrow) return setDrawerOpen((o) => !o);
+    setRailPref((c) => {
       writeRail(!c);
       return !c;
     });
+  };
+
+  useEffect(() => {
+    if (!narrow || !drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [narrow, drawerOpen]);
 
   const onRefineStarted = useCallback(() => {
     if (stream.project) stream.setProject({ ...stream.project, status: "running" });
@@ -425,9 +443,18 @@ export default function ProjectPage() {
           <span className="min-w-0 break-words">Pipeline failed: {project.error}</span>
         </div>
       )}
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+        {narrow && drawerOpen && (
+          <>
+            <div className="w-10 shrink-0 border-r border-line bg-panel" aria-hidden />
+            <div className="absolute inset-0 z-20 bg-black/50" onClick={() => setDrawerOpen(false)} aria-hidden />
+          </>
+        )}
         <aside
-          className={cn("flex shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200", railCollapsed ? "w-10" : "w-[300px]")}
+          className={cn(
+            "flex shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200",
+            railCollapsed ? "w-10" : narrow ? "absolute inset-y-0 left-0 z-30 w-[min(320px,88vw)] shadow-[8px_0_24px_rgba(0,0,0,0.45)]" : "w-[300px]",
+          )}
           aria-label="Agent pipeline"
         >
           <div className={cn("flex h-9 shrink-0 items-center border-b border-line", railCollapsed ? "justify-center" : "justify-between pr-1.5 pl-3")}>

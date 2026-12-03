@@ -132,7 +132,7 @@ export function Chip({ active, onClick, children, count }: { active?: boolean; o
 
 export function SectionTitle({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cn("mb-2 flex items-center justify-between gap-3", className)}>
+    <div className={cn("mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5", className)}>
       <h3 className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">{children}</h3>
       {right}
     </div>
@@ -148,7 +148,7 @@ export function Metric({ label, value, sub, valueClass }: { label: string; value
     <div className="min-w-0 rounded-lg border border-line bg-panel px-3 py-2.5">
       <div className="truncate text-[11px] text-ink-faint">{label}</div>
       <div className={cn("mt-0.5 truncate font-mono text-[17px] font-medium text-ink tabular-nums", valueClass)}>{value}</div>
-      {sub && <div className="mt-0.5 truncate text-[11px] text-ink-dim">{sub}</div>}
+      {sub && <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-dim">{sub}</div>}
     </div>
   );
 }

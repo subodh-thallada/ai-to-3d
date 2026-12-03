@@ -3,16 +3,16 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Boxes,
-  ChevronRight,
   CircuitBoard,
   ClipboardCheck,
   CodeXml,
+  Container,
   CornerDownLeft,
   FolderOpen,
+  Globe,
   Layers,
   Package,
   RefreshCw,
-  ScanSearch,
   Sparkles,
   Trash,
   TriangleExclamationPoint,
@@ -34,13 +34,15 @@ const EXAMPLES = [
   "Build a mechanical keyboard",
 ];
 
-const PIPELINE = [
+const PIPELINE: { name: string; icon: typeof Boxes; desc: string; via?: string }[] = [
   { name: "Architect", icon: Sparkles, desc: "Product brief, subsystems, envelopes & interface coordinates" },
   { name: "CAD sub-agents", icon: Boxes, desc: "One agent per subsystem models custom parts and joints" },
+  { name: "Web research", icon: Globe, desc: "Live prices and suppliers for the key components", via: "Keenable" },
   { name: "Sourcing", icon: Package, desc: "Real purchasable parts, part numbers, prices" },
   { name: "Electronics", icon: CircuitBoard, desc: "Netlist, pin-level wiring, power budget" },
   { name: "Firmware", icon: CodeXml, desc: "Buildable source, libraries, pin map" },
   { name: "Integration", icon: Layers, desc: "Cross-subsystem mates, links CAD ↔ BOM ↔ circuit" },
+  { name: "Solid build", icon: Container, desc: "STEP, STL and GLB files, mass and interference checks", via: "Boat" },
   { name: "Assembly", icon: Wrench, desc: "Ordered build steps tied to 3D parts" },
   { name: "Review", icon: ClipboardCheck, desc: "Deterministic checks + engineering reviewer" },
 ];
@@ -102,7 +104,7 @@ function PromptBox() {
           className="block w-full resize-none rounded-t-xl bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-relaxed text-ink placeholder:text-ink-faint outline-none disabled:opacity-60"
         />
         <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
-          <div className="flex items-center gap-2 text-[11.5px] text-ink-faint">
+          <div className="hidden items-center gap-2 text-[11.5px] text-ink-faint sm:flex">
             <kbd className="rounded border border-line-strong bg-panel-2 px-1.5 font-mono text-[10.5px] text-ink-dim">{isMac ? "⌘" : "Ctrl"}</kbd>
             <span>+</span>
             <kbd className="inline-flex items-center rounded border border-line-strong bg-panel-2 px-1.5 py-[1px] text-ink-dim">
@@ -111,7 +113,7 @@ function PromptBox() {
             <span>to generate</span>
             {prompt.length > 3500 && <span className="font-mono text-warn">{fmtNum(prompt.length)}/4000</span>}
           </div>
-          <Button variant="primary" size="md" onClick={() => void submit()} disabled={!prompt.trim() || submitting}>
+          <Button variant="primary" size="md" className="ml-auto" onClick={() => void submit()} disabled={!prompt.trim() || submitting}>
             {submitting ? <Spinner className="text-[#1a0d02]" /> : <Sparkles size={14} />}
             {submitting ? "Starting pipeline…" : "Generate product"}
           </Button>
@@ -162,14 +164,14 @@ function PipelineStrip() {
       <h2 id="how-title" className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">
         How it works
       </h2>
-      <ol className="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-line bg-line 2xl:grid-cols-8">
+      <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
         {PIPELINE.map((s, i) => (
           <li key={s.name} className="relative bg-panel px-3 py-3">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10.5px] text-ink-faint">{String(i + 1).padStart(2, "0")}</span>
-              <s.icon size={14} className="text-accent" />
+              <span className="font-mono text-[10.5px] text-ink-faint tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <s.icon size={14} className="shrink-0 text-accent" />
               <span className="truncate text-[12.5px] font-medium text-ink">{s.name}</span>
-              {i < PIPELINE.length - 1 && <ChevronRight size={13} className="ml-auto shrink-0 text-ink-faint" />}
+              {s.via && <Badge className="ml-auto">{s.via}</Badge>}
             </div>
             <p className="mt-1.5 text-[11.5px] leading-snug text-ink-dim">{s.desc}</p>
           </li>
@@ -221,8 +223,8 @@ function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string
             </div>
           </div>
         </div>
-        <div className="mt-2 text-[10.5px] text-ink-faint" title={new Date(p.createdAt).toLocaleString()}>
-          {fmtRelative(p.updatedAt || p.createdAt)}
+        <div className="mt-2 text-[10.5px] text-ink-faint" title={`Created ${new Date(p.createdAt).toLocaleString()}`}>
+          Updated {fmtRelative(p.updatedAt || p.createdAt)}
         </div>
       </Link>
       <button
@@ -245,7 +247,7 @@ function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string
         title={confirming ? "Click again to delete" : "Delete project"}
         className={cn(
           "absolute top-2.5 right-2.5 inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] outline-none transition focus-visible:ring-2 focus-visible:ring-accent/60",
-          confirming ? "border-bad/50 bg-bad/15 text-bad opacity-100" : "border-transparent text-ink-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-panel-3 hover:text-bad",
+          confirming ? "border-bad/50 bg-bad/15 text-bad opacity-100" : "border-transparent text-ink-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-panel-3 hover:text-bad [@media(hover:none)]:opacity-100",
         )}
       >
         {deleting ? <Spinner size={12} /> : <Trash size={12} />}
@@ -314,13 +316,13 @@ function RecentProjects() {
         </div>
       )}
       {loading && !projects ? (
-        <div className="grid grid-cols-3 gap-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-[148px] rounded-lg" />
           ))}
         </div>
       ) : projects && projects.length > 0 ? (
-        <div className="grid grid-cols-3 gap-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {projects.map((p) => (
             <ProjectCard key={p.id} p={p} onDelete={onDelete} />
           ))}
@@ -337,18 +339,18 @@ function RecentProjects() {
 }
 
 export default function HomePage() {
+  const { health } = useHealth();
+  const agents = health?.provider === "anthropic" ? "Claude agents" : "AI agents running on Verda";
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-8 pt-14 pb-16">
+      <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pt-8 pb-16 sm:px-8 sm:pt-14">
         <section>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-line-strong bg-panel px-2.5 py-1 text-[11px] text-ink-dim">
-            <ScanSearch size={12} className="text-accent" /> Multi-agent hardware design studio
-          </div>
-          <h1 className="max-w-3xl text-[34px] leading-[1.15] font-semibold tracking-tight text-ink">
+          <h1 className="max-w-3xl text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-ink sm:text-[34px]">
             Describe a product. Get the CAD, circuit, firmware and BOM.
           </h1>
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink-dim">
-            A pipeline of Claude agents architects the product, models every custom part around real purchasable components, wires the electronics pin by pin, writes the firmware, plans assembly and reviews the result.
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-pretty text-ink-dim">
+            A pipeline of {agents} architects the product, models every custom part around real purchasable components, prices them from live web research, wires the electronics pin by pin and writes the firmware. Each design
+            is then built into real STEP and STL files, ready to sell as a design package.
           </p>
           <div className="mt-6 max-w-[880px]">
             <PromptBox />
@@ -356,7 +358,7 @@ export default function HomePage() {
         </section>
         <PipelineStrip />
         <RecentProjects />
-        <div className="flex items-center gap-4 border-t border-line pt-5 text-[12px] text-ink-faint">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-[12px] text-ink-faint">
           <Link to="/library" className="inline-flex items-center gap-1 rounded outline-none hover:text-ink focus-visible:text-ink">
             Browse the component library <ArrowRight size={12} />
           </Link>

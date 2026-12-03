@@ -13,7 +13,7 @@ function NavItem({ to, children, matchPrefix }: { to: string; children: React.Re
       end={to === "/"}
       className={({ isActive }) =>
         cn(
-          "relative flex h-11 items-center px-3 text-[12.5px] outline-none transition-colors focus-visible:text-ink focus-visible:underline",
+          "relative flex h-11 shrink-0 items-center px-2.5 text-[12.5px] whitespace-nowrap sm:px-3 outline-none transition-colors focus-visible:text-ink focus-visible:underline",
           isActive || extraActive ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:bg-accent" : "text-ink-dim hover:text-ink",
         )
       }
@@ -51,41 +51,59 @@ function StorageBadge() {
   );
 }
 
-function ModelInfo() {
+/** The services this deployment runs on, each with its live state. Model ids live in the tooltip, not the bar. */
+function StackInfo() {
   const { health } = useHealth();
   if (!health) return null;
+  const models = health.models?.fast && health.models.fast !== health.models.heavy ? `${health.models.heavy} + ${health.models.fast}` : health.models?.heavy;
+  const items = [
+    {
+      name: health.provider === "verda" ? "Verda" : "Claude",
+      on: health.anthropic,
+      title: health.anthropic ? `Agents run on ${health.provider === "verda" ? "Verda Inference" : "the Claude API"}: ${models}` : "LLM API key missing on the server",
+    },
+    { name: "Keenable", on: true, title: `Live web research for sourcing (Keenable${health.search === "public" ? ", keyless" : ""})` },
+    { name: "Boat", on: health.sandbox === "boat", title: health.sandbox === "boat" ? "CAD is compiled to STEP/STL/GLB in Boat sandboxes" : "Boat sandboxes off (BOAT_API_KEY not set)" },
+    {
+      name: "Creem",
+      on: !!health.payments,
+      title: health.payments ? `Design packages are sold through Creem (${health.payments} mode)` : "Payments off (CREEM_API_KEY not set)",
+    },
+  ];
   return (
-    <div
-      className="hidden items-center gap-2 lg:flex"
-      title={`Inference on ${health.provider === "verda" ? "Verda" : "Anthropic"}${health.anthropic ? "" : " (API key missing on the server)"} · web search: Keenable · payments: ${health.payments ? `Creem (${health.payments})` : "off"} · CAD build: ${health.sandbox === "boat" ? "Boat sandboxes" : "off"}`}
-    >
-      <span className={cn("h-1.5 w-1.5 rounded-full", health.anthropic ? "bg-ok" : "bg-bad")} />
-      {health.provider === "verda" && <span className="text-[10.5px] font-semibold tracking-wide text-ink-dim uppercase">Verda</span>}
-      <span className="font-mono text-[10.5px] text-ink-faint">
-        {health.models?.heavy}
-        {health.models?.fast && health.models.fast !== health.models.heavy ? <span className="text-ink-faint/70"> · {health.models.fast}</span> : null}
-      </span>
-    </div>
+    <ul className="hidden items-center gap-3 md:flex" aria-label="Services">
+      {items.map((s) => (
+        <li key={s.name} title={s.title} className={cn("inline-flex cursor-default items-center gap-1.5 text-[11.5px]", s.on ? "text-ink-dim" : "text-ink-faint line-through decoration-ink-faint/60")}>
+          <span className={cn("h-1.5 w-1.5 rounded-full", s.on ? "bg-ok" : "bg-ink-faint")} aria-hidden />
+          {s.name}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function TopNav() {
   return (
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
-      <Link to="/" className="mr-3 flex items-center gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-accent/60" aria-label="Protoforge home">
+      <Link to="/" className="flex shrink-0 items-center gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:mr-3" aria-label="Protoforge home">
         <Logo size={20} />
-        <span className="text-[13.5px] font-semibold tracking-tight text-ink">Protoforge</span>
+        <span className="hidden text-[13.5px] font-semibold tracking-tight text-ink sm:inline">Protoforge</span>
       </Link>
-      <nav className="flex items-center" aria-label="Primary">
+      <nav className="flex min-w-0 items-center overflow-x-auto" aria-label="Primary">
         <NavItem to="/" matchPrefix="/p/">
           Studio
         </NavItem>
         <NavItem to="/landscape">Landscape</NavItem>
-        <NavItem to="/library">Component library</NavItem>
+        <NavItem to="/library">
+          <span className="sm:hidden">Library</span>
+          <span className="hidden sm:inline">Component library</span>
+        </NavItem>
       </nav>
-      <div className="ml-auto flex items-center gap-3">
-        <ModelInfo />
-        <StorageBadge />
+      <div className="ml-auto flex shrink-0 items-center gap-4">
+        <StackInfo />
+        <span className="hidden sm:contents">
+          <StorageBadge />
+        </span>
       </div>
     </header>
   );

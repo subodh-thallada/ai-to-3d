@@ -138,7 +138,10 @@ export function SellPanel({ project, onCommerce }: { project: Project; onCommerc
               </div>
             </>
           ) : (
-            <div className="flex h-full items-center text-[12px] text-ink-faint">Not listed yet. Set a price and list it to get a checkout.</div>
+            <div className="flex h-full flex-col justify-center gap-1 rounded-md border border-dashed border-line-strong px-3 py-3 text-[12px] text-ink-faint">
+              <span className="text-ink-dim">Not listed yet</span>
+              <span>Set a price and list it. A buy button, the Creem product link and paid orders then show up here.</span>
+            </div>
           )}
         </div>
         {error && (

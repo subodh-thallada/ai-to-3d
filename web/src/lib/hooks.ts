@@ -72,3 +72,16 @@ export function useHotkeys(handler: (e: KeyboardEvent) => void, deps: unknown[])
     return () => window.removeEventListener("keydown", fn);
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+/** True while the media query matches; follows viewport changes. */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}

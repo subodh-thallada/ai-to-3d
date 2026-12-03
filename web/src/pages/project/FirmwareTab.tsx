@@ -115,7 +115,7 @@ export function FirmwareTab({ firmware, productName }: { firmware: FirmwareSpec;
   const slug = slugify(productName);
 
   return (
-    <div className="flex flex-col gap-5 p-5">
+    <div className="flex flex-col gap-5 p-3 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="accent">{firmware.platform}</Badge>
         <Badge tone="cyan">{firmware.language}</Badge>
@@ -128,8 +128,8 @@ export function FirmwareTab({ firmware, productName }: { firmware: FirmwareSpec;
         </Button>
       </div>
 
-      <Card className="grid h-[min(68vh,680px)] min-h-[360px] grid-cols-[220px_minmax(0,1fr)] overflow-hidden">
-        <nav className="min-h-0 overflow-y-auto border-r border-line bg-panel py-2 pl-1" aria-label="Firmware files">
+      <Card className="grid h-[min(68vh,680px)] min-h-[360px] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,32%)_minmax(0,1fr)] overflow-hidden md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1">
+        <nav className="min-h-0 overflow-y-auto border-b border-line bg-panel py-2 pl-1 md:border-r md:border-b-0" aria-label="Firmware files">
           {files.length === 0 ? <div className="px-3 py-2 text-[12px] text-ink-faint">No files.</div> : <TreeChildren node={tree} depth={0} selected={selected} onSelect={setSelected} />}
         </nav>
         <div className="flex min-h-0 min-w-0 flex-col">
@@ -165,7 +165,7 @@ export function FirmwareTab({ firmware, productName }: { firmware: FirmwareSpec;
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div>
           <SectionTitle>Build &amp; flash</SectionTitle>
           <Card className="p-3">

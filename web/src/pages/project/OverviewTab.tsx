@@ -9,6 +9,16 @@ import { headlineMetrics, scoreColor } from "../../lib/metrics";
 import { FabricationPanel } from "./FabricationPanel";
 import { SellPanel } from "./SellPanel";
 
+/** "acousticOutput" / "battery_life" → "Acoustic output" / "Battery life" */
+function humanizeKey(k: string): string {
+  const words = k
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function OverviewTab({
   project,
   onOpenTab,
@@ -31,29 +41,33 @@ export function OverviewTab({
   const showBrep = view === "brep" && !!glb;
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-5">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-3 sm:p-5">
       {/* Hero: description + preview */}
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(320px,44%)] gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,44%)]">
         <div className="flex min-w-0 flex-col gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {b.category && <Badge tone="accent">{b.category}</Badge>}
               {b.hasElectronics && <Badge tone="cyan">Electronics</Badge>}
-              {b.hasFirmware && <Badge tone="cyan">Firmware{b.firmwarePlatform ? ` · ${b.firmwarePlatform}` : ""}</Badge>}
+              {b.hasFirmware && (
+                <Badge tone="cyan" className="max-w-full" title={b.firmwarePlatform}>
+                  <span className="truncate">Firmware{b.firmwarePlatform ? ` · ${b.firmwarePlatform}` : ""}</span>
+                </Badge>
+              )}
               {b.envelope && <Badge>Envelope {fmtDims(b.envelope)}</Badge>}
             </div>
             <h2 className="mt-2.5 text-[20px] font-semibold tracking-tight text-ink">{b.name}</h2>
             <p className="mt-0.5 text-[13px] text-ink-dim">{b.tagline}</p>
             <p className="mt-3 text-[13px] leading-relaxed text-ink-dim">{b.description}</p>
           </div>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <Metric label="Parts" value={m.parts !== undefined ? fmtNum(m.parts) : "—"} sub={project.cad ? `${fmtNum(project.cad.joints?.length ?? 0)} joints` : "CAD pending"} />
             <Metric label="BOM cost" value={fmtUsd(m.costUsd)} sub={project.bom ? `${fmtNum(project.bom.length)} lines` : "sourcing pending"} />
             <Metric label="Mass" value={fmtMass(m.massG)} sub="estimated" />
             <Metric
               label="Review score"
               value={<span style={{ color: scoreColor(m.score) }}>{m.score !== undefined ? Math.round(m.score) : "—"}</span>}
-              sub={project.review ? `${project.review.checks.filter((c) => c.status === "fail").length} failing checks` : "review pending"}
+              sub={project.review ? `${project.review.checks.filter((c) => c.status === "fail").length} failing` : "review pending"}
             />
           </div>
           {b.coordinateNotes && (
@@ -63,7 +77,7 @@ export function OverviewTab({
             </div>
           )}
         </div>
-        <Card className="relative h-[340px] overflow-hidden">
+        <Card className="relative order-first h-[260px] overflow-hidden sm:h-[340px] lg:order-none">
           {hasCad ? (
             <>
               {showBrep ? (
@@ -109,7 +123,7 @@ export function OverviewTab({
       <SellPanel project={project} onCommerce={onCommerce} />
 
       {/* Requirements */}
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div>
           <SectionTitle>Functional requirements</SectionTitle>
           <Card className="p-3">
@@ -135,8 +149,10 @@ export function OverviewTab({
                 <tbody>
                   {perf.map(([k, v]) => (
                     <tr key={k} className="border-b border-line last:border-0">
-                      <td className="w-[45%] px-3 py-1.5 align-top text-ink-faint">{k}</td>
-                      <td className="px-3 py-1.5 font-mono text-[11.5px] text-ink">{String(v)}</td>
+                      <th scope="row" className="w-[38%] px-3 py-2 text-left align-top font-normal text-ink-faint">
+                        {humanizeKey(k)}
+                      </th>
+                      <td className="px-3 py-2 leading-snug text-ink">{String(v)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -169,7 +185,7 @@ export function OverviewTab({
       {b.subsystems?.length > 0 && (
         <div>
           <SectionTitle right={<span className="font-mono text-[10.5px] text-ink-faint">{b.subsystems.length}</span>}>Subsystems</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 2xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {b.subsystems.map((s) => {
               const partCount = project.cad?.parts.filter((p) => p.subsystem === s.name).length ?? 0;
               return (
@@ -214,12 +230,12 @@ export function OverviewTab({
       )}
 
       {/* Key components + risks */}
-      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div>
           <SectionTitle>Key components</SectionTitle>
-          <Card className="overflow-hidden">
+          <Card className="overflow-x-auto">
             {b.keyComponents?.length ? (
-              <table className="w-full text-[12px]">
+              <table className="w-full min-w-[520px] text-[12px]">
                 <thead>
                   <tr className="border-b border-line bg-panel-2 text-left text-[11px] text-ink-faint">
                     <th className="px-3 py-1.5 font-medium">Component</th>

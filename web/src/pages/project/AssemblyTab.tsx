@@ -43,9 +43,9 @@ export function AssemblyTab({ steps: rawSteps, cad }: { steps: AssemblyStep[]; c
   if (!step) return null;
 
   return (
-    <div className="absolute inset-0 grid grid-cols-[340px_minmax(0,1fr)]">
+    <div className="absolute inset-0 grid grid-cols-1 grid-rows-[minmax(0,45%)_minmax(0,1fr)] md:grid-cols-[340px_minmax(0,1fr)] md:grid-rows-1">
       {/* Step list */}
-      <div className="flex min-h-0 flex-col border-r border-line bg-panel">
+      <div className="flex min-h-0 flex-col border-b border-line bg-panel md:border-r md:border-b-0">
         <div className="shrink-0 border-b border-line px-3 py-2.5">
           <div className="flex items-baseline justify-between">
             <span className="text-[12.5px] font-medium text-ink">{fmtNum(steps.length)} steps</span>
