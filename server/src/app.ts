@@ -44,6 +44,7 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
       if (existing) Object.assign(existing, Object.fromEntries(Object.entries(order).filter(([, v]) => v !== undefined)));
       else target.commerce.orders.push(order);
     }
+    p.updatedAt = new Date().toISOString();
     await store.save(p);
     return p;
   };
@@ -223,7 +224,7 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
       const co = await createCheckout({
         productId: p.commerce.productId,
         requestId: `${p.id}-${nanoid(8)}`,
-        successUrl: `${originOf(req)}/projects/${encodeURIComponent(p.id)}?purchase=1`,
+        successUrl: `${originOf(req)}/p/${encodeURIComponent(p.id)}?purchase=1`,
         metadata: { projectId: p.id },
         email,
       });

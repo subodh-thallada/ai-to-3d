@@ -331,8 +331,10 @@ export default function ProjectPage() {
   // Back from Creem's hosted checkout: verify the signed redirect, record the order, then drop the params.
   const [purchase, setPurchase] = useState<{ ok: boolean; message: string } | null>(null);
   const checkoutId = params.get("checkout_id");
+  const loaded = Boolean(project);
   useEffect(() => {
-    if (!id || isDemo || !checkoutId || !params.get("purchase")) return;
+    // wait for the project so the confirmed order can be merged into it
+    if (!id || isDemo || !checkoutId || !params.get("purchase") || !loaded) return;
     const ordered = [...new URLSearchParams(window.location.search).entries()];
     const orderId = ordered.find(([k]) => k === "order_id")?.[1] ?? checkoutId;
     confirmPurchase(id, ordered)
@@ -353,7 +355,7 @@ export default function ProjectPage() {
         ),
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, checkoutId]);
+  }, [id, checkoutId, loaded]);
 
   const overallRunning = useMemo(() => project?.agents.filter((a) => a.status === "running").length ?? 0, [project?.agents]);
 
