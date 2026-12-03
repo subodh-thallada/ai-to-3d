@@ -128,7 +128,8 @@ function PromptBox() {
         <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-[12.5px] text-warn">
           <TriangleExclamationPoint size={14} className="mt-0.5 shrink-0" />
           <span>
-            The server has no <code className="font-mono">ANTHROPIC_API_KEY</code> configured — agent runs will fail until it is set.
+            The server has no <code className="font-mono">{health.provider === "verda" ? "VERDA_API_KEY" : "ANTHROPIC_API_KEY"}</code> configured — agent
+            runs will fail until it is set.
           </span>
         </div>
       )}

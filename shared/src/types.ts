@@ -430,6 +430,48 @@ export interface Project {
   error?: string;
   /** Serverless execution lease: the invocation that owns the running pipeline and when its budget ends */
   lease?: { owner: string; until: string };
+  /** Live web research (Keenable) used to ground sourcing */
+  research?: WebResearch[];
+  /** Creem listing of the design package and its orders */
+  commerce?: Commerce;
+}
+
+/** One web search result (Keenable) */
+export interface WebResult {
+  title: string;
+  url: string;
+  snippet?: string;
+  publishedAt?: string;
+}
+
+/** A web search the research agent ran, and what it found */
+export interface WebResearch {
+  /** What the search was for (a key component name, or "market") */
+  topic: string;
+  query: string;
+  results: WebResult[];
+}
+
+export interface CommerceOrder {
+  checkoutId: string;
+  orderId?: string;
+  customerId?: string;
+  at: string;
+  /** "redirect" = verified success redirect, "webhook" = checkout.completed event */
+  via: "redirect" | "webhook";
+  amountCents?: number;
+  email?: string;
+}
+
+/** Design package listed for sale on Creem */
+export interface Commerce {
+  productId: string;
+  priceCents: number;
+  currency: string;
+  mode: "live" | "test";
+  productUrl?: string;
+  listedAt: string;
+  orders: CommerceOrder[];
 }
 
 /** Lightweight listing entry */
@@ -467,6 +509,12 @@ export interface HealthInfo {
   ok: boolean;
   storage: "mongodb" | "memory";
   mongoError?: string;
+  /** True when the configured LLM provider has credentials (name kept for older clients) */
   anthropic: boolean;
+  provider: "verda" | "anthropic";
   models: { heavy: string; fast: string };
+  /** Keenable web search: "key" (API key), "public" (keyless endpoint) */
+  search: "key" | "public";
+  /** Creem payments mode, null when CREEM_API_KEY is not set */
+  payments: "live" | "test" | null;
 }

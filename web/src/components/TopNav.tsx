@@ -55,8 +55,12 @@ function ModelInfo() {
   const { health } = useHealth();
   if (!health) return null;
   return (
-    <div className="hidden items-center gap-2 lg:flex" title={health.anthropic ? "Anthropic API key configured" : "ANTHROPIC_API_KEY is not set on the server"}>
+    <div
+      className="hidden items-center gap-2 lg:flex"
+      title={`Inference on ${health.provider === "verda" ? "Verda" : "Anthropic"}${health.anthropic ? "" : " (API key missing on the server)"} · web search: Keenable · payments: ${health.payments ? `Creem (${health.payments})` : "off"}`}
+    >
       <span className={cn("h-1.5 w-1.5 rounded-full", health.anthropic ? "bg-ok" : "bg-bad")} />
+      {health.provider === "verda" && <span className="text-[10.5px] font-semibold tracking-wide text-ink-dim uppercase">Verda</span>}
       <span className="font-mono text-[10.5px] text-ink-faint">
         {health.models?.heavy}
         {health.models?.fast && health.models.fast !== health.models.heavy ? <span className="text-ink-faint/70"> · {health.models.fast}</span> : null}

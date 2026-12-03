@@ -1,10 +1,11 @@
 import { Fragment, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, Download, ExternalLink, Search, X } from "lucide-react";
-import type { BomCategory, BomItem, CadModel } from "@protoforge/shared";
+import type { BomCategory, BomItem, CadModel, WebResearch } from "@protoforge/shared";
 import { Badge, Button, Card, Chip, EmptyState, Metric, SectionTitle } from "../../components/ui";
 import { downloadText, slugify, toCsv } from "../../lib/download";
 import { cn, fmtMass, fmtNum, fmtUsd, titleCase } from "../../lib/format";
 import { bomCost, bomMass } from "../../lib/metrics";
+import { ResearchPanel } from "./ResearchPanel";
 
 type SortKey = "name" | "category" | "supplier" | "qty" | "unit" | "ext" | "mass";
 
@@ -56,7 +57,7 @@ function SortHeader({ k, label, sort, onSort, align = "left" }: { k: SortKey; la
   );
 }
 
-export function BomTab({ bom, cad, productName }: { bom: BomItem[]; cad?: CadModel; productName: string }) {
+export function BomTab({ bom, cad, productName, research }: { bom: BomItem[]; cad?: CadModel; productName: string; research?: WebResearch[] }) {
   const [query, setQuery] = useState("");
   const [cats, setCats] = useState<Set<BomCategory>>(new Set());
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
@@ -371,6 +372,7 @@ export function BomTab({ bom, cad, productName }: { bom: BomItem[]; cad?: CadMod
           </Card>
         </div>
       </div>
+      <ResearchPanel research={research} />
     </div>
   );
 }

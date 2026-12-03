@@ -15,8 +15,8 @@ import {
   TriangleExclamationPoint,
   Wrench,
 } from "lucide-react";
-import type { LogEvent, Project, StageId } from "@protoforge/shared";
-import { refineProject, useProjectStream } from "../api";
+import type { Commerce, LogEvent, Project, StageId } from "@protoforge/shared";
+import { confirmPurchase, refineProject, useProjectStream } from "../api";
 import { PipelinePanel } from "../components/PipelinePanel";
 import { CadWorkspace, ElectronicsWorkspace } from "../components/lazy3d";
 import { AgentStatusIcon, Badge, Button, EmptyState, Skeleton, Spinner, StatusPill, WorkingState } from "../components/ui";
@@ -192,7 +192,7 @@ function TabBar({ project, active, onChange }: { project: Project; active: TabId
   );
 }
 
-function TabContent({ project, tab, onTab }: { project: Project; tab: TabId; onTab: (t: TabId) => void }) {
+function TabContent({ project, tab, onTab, onCommerce }: { project: Project; tab: TabId; onTab: (t: TabId) => void; onCommerce: (c: Commerce) => void }) {
   const def = TABS.find((t) => t.id === tab)!;
   const st = stageStatus(project.agents, def.stage);
   const finished = project.status === "done" || project.status === "error";
@@ -216,7 +216,7 @@ function TabContent({ project, tab, onTab }: { project: Project; tab: TabId; onT
 
   switch (tab) {
     case "overview":
-      return <OverviewTab project={project} onOpenTab={(t) => onTab(t as TabId)} />;
+      return <OverviewTab project={project} onOpenTab={(t) => onTab(t as TabId)} onCommerce={onCommerce} />;
     case "cad":
       return <CadWorkspace model={project.cad!} bom={project.bom} electronics={project.electronics ?? null} className="h-full w-full" />;
     case "electronics":
@@ -236,7 +236,7 @@ function TabContent({ project, tab, onTab }: { project: Project; tab: TabId; onT
         </EmptyState>
       );
     case "bom":
-      return <BomTab bom={project.bom!} cad={project.cad} productName={project.brief?.name ?? "bom"} />;
+      return <BomTab bom={project.bom!} cad={project.cad} productName={project.brief?.name ?? "bom"} research={project.research} />;
     case "assembly":
       return <AssemblyTab steps={project.assembly!} cad={project.cad} />;
     case "review":
@@ -321,6 +321,40 @@ export default function ProjectPage() {
     stream.reconnect();
   }, [stream]);
 
+  const onCommerce = useCallback(
+    (c: Commerce) => {
+      if (stream.project) stream.setProject({ ...stream.project, commerce: c, updatedAt: new Date().toISOString() });
+    },
+    [stream],
+  );
+
+  // Back from Creem's hosted checkout: verify the signed redirect, record the order, then drop the params.
+  const [purchase, setPurchase] = useState<{ ok: boolean; message: string } | null>(null);
+  const checkoutId = params.get("checkout_id");
+  useEffect(() => {
+    if (!id || isDemo || !checkoutId || !params.get("purchase")) return;
+    const ordered = [...new URLSearchParams(window.location.search).entries()];
+    const orderId = ordered.find(([k]) => k === "order_id")?.[1] ?? checkoutId;
+    confirmPurchase(id, ordered)
+      .then((r) => {
+        onCommerce(r.commerce);
+        setPurchase({ ok: true, message: `Payment received (order ${orderId}). Thanks for your purchase!` });
+      })
+      .catch((err) => setPurchase({ ok: false, message: `Could not confirm the purchase: ${err instanceof Error ? err.message : String(err)}` }))
+      .finally(() =>
+        setParams(
+          (prev) => {
+            const next = new URLSearchParams();
+            const t = prev.get("tab");
+            if (t) next.set("tab", t);
+            return next;
+          },
+          { replace: true },
+        ),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, checkoutId]);
+
   const overallRunning = useMemo(() => project?.agents.filter((a) => a.status === "running").length ?? 0, [project?.agents]);
 
   if (notFound) {
@@ -355,6 +389,20 @@ export default function ProjectPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <Header project={project} live={stream} onRefineStarted={onRefineStarted} />
+      {purchase && (
+        <div
+          role="status"
+          className={cn(
+            "flex shrink-0 items-start gap-2 border-b px-4 py-2 text-[12.5px]",
+            purchase.ok ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/30 bg-bad/10 text-bad",
+          )}
+        >
+          <span className="min-w-0 flex-1 break-words">{purchase.message}</span>
+          <button type="button" onClick={() => setPurchase(null)} className="shrink-0 underline-offset-2 hover:underline">
+            Dismiss
+          </button>
+        </div>
+      )}
       {project.status === "error" && project.error && (
         <div role="alert" className="flex shrink-0 items-start gap-2 border-b border-bad/30 bg-bad/10 px-4 py-2 text-[12.5px] text-bad">
           <TriangleExclamationPoint size={14} className="mt-0.5 shrink-0" />
@@ -404,10 +452,10 @@ export default function ProjectPage() {
           <div role="tabpanel" className={cn("relative min-h-0 flex-1", fullBleed ? "overflow-hidden" : "overflow-y-auto")}>
             {fullBleed ? (
               <div className="absolute inset-0">
-                <TabContent project={project} tab={tab} onTab={setTab} />
+                <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} />
               </div>
             ) : (
-              <TabContent project={project} tab={tab} onTab={setTab} />
+              <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} />
             )}
           </div>
         </section>

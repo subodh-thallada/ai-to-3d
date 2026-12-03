@@ -1,11 +1,12 @@
 import { ArrowRight, Boxes, Cpu, Crosshair, ShieldAlert, Target } from "lucide-react";
-import type { Project } from "@protoforge/shared";
+import type { Commerce, Project } from "@protoforge/shared";
 import { CadViewer } from "../../components/lazy3d";
 import { Badge, Card, Metric, SectionTitle } from "../../components/ui";
 import { fmtDims, fmtMass, fmtNum, fmtUsd, fmtVec } from "../../lib/format";
 import { headlineMetrics, scoreColor } from "../../lib/metrics";
+import { SellPanel } from "./SellPanel";
 
-export function OverviewTab({ project, onOpenTab }: { project: Project; onOpenTab: (tab: string) => void }) {
+export function OverviewTab({ project, onOpenTab, onCommerce }: { project: Project; onOpenTab: (tab: string) => void; onCommerce: (c: Commerce) => void }) {
   const b = project.brief!;
   const m = headlineMetrics(project);
   const perf = Object.entries(b.requirements?.performance ?? {});
@@ -66,6 +67,8 @@ export function OverviewTab({ project, onOpenTab }: { project: Project; onOpenTa
           )}
         </Card>
       </div>
+
+      <SellPanel project={project} onCommerce={onCommerce} />
 
       {/* Requirements */}
       <div className="grid grid-cols-3 gap-5">

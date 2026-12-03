@@ -39,6 +39,12 @@ There is also a **market landscape** page researching the companies working on A
 * **Structured output**: every agent is forced to call a single tool whose JSON Schema mirrors the contract; responses are streamed, retried and normalized.
 * **CAD representation**: parametric JSON. Primitives (box with fillets, cylinder, cone, sphere, torus, capsule, plan-view extrusions with holes, lathe, swept tubes), boolean cuts (three-bvh-csg), material presets, and `component` parts drawn by the procedural library.
 
+### Verda · Keenable · Creem
+
+* **Inference on Verda**: with `VERDA_API_KEY` set, every agent runs on Verda Inference through its OpenAI-compatible Chat Completions API (streamed, forced function calls carry the structured output). Kimi K3.1 Pro handles the heavy stages (architect, CAD, electronics) and DeepSeek V4.1 Flash the fast ones.
+* **Web research with Keenable**: a research agent searches the live web for every key component (price, stock, distributor) and comparable products while CAD and electronics run; the sourcing agent grounds BOM prices and supplier links in those results. The BOM tab shows the research and has a web search box (`GET /api/search?q=`).
+* **Selling with Creem**: a finished design can be listed as a one-time digital product (the full design package) at a chosen price (`POST /api/projects/:id/listing`); "Buy design package" opens Creem's hosted checkout (`POST /api/projects/:id/checkout`), and the signed success redirect (`/checkout/confirm`) or the webhook records the order.
+
 ## Run locally
 
 ```bash
@@ -59,6 +65,13 @@ Connectivity check: `cd server && npx tsx --env-file=.env src/scripts/check.ts`.
 | `MONGODB_DB` | `protoforge` | database name |
 | `MODEL_HEAVY` / `MODEL_FAST` | `claude-opus-5-5` / `claude-sonnet-5-5` | model tiers; per-stage override `MODEL_CAD`, `MODEL_ARCHITECT`, … |
 | `PORT` | `8787` | API port |
+| `LLM_PROVIDER` | `verda` if `VERDA_API_KEY` is set, else `anthropic` | which inference API runs the agents |
+| `VERDA_API_KEY` | — | [Verda Inference](https://docs.verda.com/inference/) key (OpenAI-compatible, `https://inference.verda.com/v1`) |
+| `VERDA_MODEL_HEAVY` / `VERDA_MODEL_FAST` | `kimi-k3-1-pro` / `deepseek-4-1-flash-1017` | Verda model tiers; per-stage override `VERDA_MODEL_CAD`, … |
+| `KEENABLE_API_KEY` | — | [Keenable](https://docs.keenable.ai) web search for the research agent and the BOM search box (keyless endpoint when unset) |
+| `CREEM_API_KEY` | — | [Creem](https://docs.creem.io) payments: list a finished design package for sale and sell it through hosted checkout (`creem_test_…` uses test mode) |
+| `CREEM_WEBHOOK_SECRET` | — | verifies `POST /api/creem/webhook` (`checkout.completed` records the order) |
+| `MONGODB_PREFIX` | — | collection-name prefix so several deployments can share one database |
 
 ## Deploy (Vercel)
 

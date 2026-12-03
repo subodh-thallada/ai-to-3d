@@ -13,8 +13,24 @@ export const WEB_DIST = path.resolve(SERVER_DIR, "..", "web", "dist");
 
 export const PORT = Number(process.env.PORT) || 8787;
 
-export const MODEL_HEAVY = process.env.MODEL_HEAVY || "claude-opus-5-5";
-export const MODEL_FAST = process.env.MODEL_FAST || "claude-sonnet-5-5";
+/**
+ * LLM provider for every agent. "verda" = Verda Inference (OpenAI-compatible, https://docs.verda.com/inference/),
+ * "anthropic" = Claude API. Defaults to Verda whenever VERDA_API_KEY is set.
+ */
+export type LlmProvider = "verda" | "anthropic";
+export const LLM_PROVIDER: LlmProvider =
+  process.env.LLM_PROVIDER === "anthropic" || process.env.LLM_PROVIDER === "verda"
+    ? process.env.LLM_PROVIDER
+    : process.env.VERDA_API_KEY
+      ? "verda"
+      : "anthropic";
+
+export const VERDA_BASE_URL = (process.env.VERDA_BASE_URL || "https://inference.verda.com/v1").replace(/\/+$/, "");
+
+export const MODEL_HEAVY =
+  LLM_PROVIDER === "verda" ? process.env.VERDA_MODEL_HEAVY || "kimi-k3-1-pro" : process.env.MODEL_HEAVY || "claude-opus-5-5";
+export const MODEL_FAST =
+  LLM_PROVIDER === "verda" ? process.env.VERDA_MODEL_FAST || "deepseek-4-1-flash-1017" : process.env.MODEL_FAST || "claude-sonnet-5-5";
 
 export type AgentKey =
   | "architect"
@@ -28,14 +44,16 @@ export type AgentKey =
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
-const HEAVY_AGENTS: AgentKey[] = ["architect", "cad", "electronics", "firmware"];
+// On Verda, DeepSeek Flash writes fuller firmware than Kimi in about half the time, so firmware runs on the fast tier.
+const HEAVY_AGENTS: AgentKey[] =
+  LLM_PROVIDER === "verda" ? ["architect", "cad", "electronics"] : ["architect", "cad", "electronics", "firmware"];
 
 /**
  * Model for an agent. HEAVY for the generative engineering stages, FAST for the rest.
- * Override per stage with MODEL_<STAGE> (e.g. MODEL_CAD=claude-sonnet-5-5).
+ * Override per stage with MODEL_<STAGE> (e.g. MODEL_CAD=claude-sonnet-5-5), or VERDA_MODEL_<STAGE> on Verda.
  */
 export function modelFor(agent: AgentKey): string {
-  const override = process.env[`MODEL_${agent.toUpperCase()}`];
+  const override = process.env[`${LLM_PROVIDER === "verda" ? "VERDA_" : ""}MODEL_${agent.toUpperCase()}`];
   if (override) return override;
   return HEAVY_AGENTS.includes(agent) ? MODEL_HEAVY : MODEL_FAST;
 }

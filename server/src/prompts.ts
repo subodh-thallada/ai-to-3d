@@ -111,10 +111,14 @@ For every part in the product (all key components, every purchased electronic/me
 Be exhaustive but do not duplicate lines; quantities must match the design (e.g. 4 motors, 16 motor screws).
 When an electronics netlist is provided it is AUTHORITATIVE: every netlist component must be covered by a BOM line with the same part number / value / package (group identical passives into one line, e.g. "10kΩ 0805 resistor" qty 3) and list the covered component ids in electronicsIds.`;
 
-export function sourcingUser(briefJson: string, netlistComponents?: string): string {
+export function sourcingUser(briefJson: string, netlistComponents?: string, webResearch?: string): string {
   return `PRODUCT BRIEF (JSON):
 ${briefJson}
-${netlistComponents ? `\nELECTRONICS NETLIST COMPONENTS (id | name | partNumber | value | kind):\n${netlistComponents}\n` : ""}
+${netlistComponents ? `\nELECTRONICS NETLIST COMPONENTS (id | name | partNumber | value | kind):\n${netlistComponents}\n` : ""}${
+    webResearch
+      ? `\nLIVE WEB RESEARCH (Keenable search results, fetched just now):\n${webResearch}\n\nUse this research: when a result clearly shows a price for the same part, use that price as unitPrice; when a result is a product or listing page of a real distributor for the exact part, you MAY use that url (an exception to the search-url rule) and that distributor as supplier, and mention "price from web research" in notes. Ignore results that do not match the part.\n`
+      : ""
+  }
 Produce the full BOM.`;
 }
 

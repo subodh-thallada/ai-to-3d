@@ -60,8 +60,10 @@ export class MongoStore implements ProjectStore {
   private logs: Collection<LogDoc>;
 
   private constructor(private client: MongoClient, db: Db) {
-    this.projects = db.collection<ProjectDoc>("projects");
-    this.logs = db.collection<LogDoc>("logs");
+    // MONGODB_PREFIX lets several deployments share one database (e.g. "verda_projects")
+    const prefix = process.env.MONGODB_PREFIX || "";
+    this.projects = db.collection<ProjectDoc>(`${prefix}projects`);
+    this.logs = db.collection<LogDoc>(`${prefix}logs`);
   }
 
   static async connect(uri: string, dbName: string): Promise<MongoStore> {

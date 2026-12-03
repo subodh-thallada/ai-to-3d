@@ -12,9 +12,11 @@ import type {
   ReviewReport,
   StageId,
   SubsystemPlan,
+  WebResearch,
 } from "@protoforge/shared";
 import { effortFor, FUNCTION_BUDGET_MS, modelFor, SERVERLESS, type AgentKey } from "./config";
 import { publishDone, publishLog, scheduleSnapshot, setProjectSource } from "./events";
+import { webSearch } from "./keenable";
 import { callStructured, LlmError } from "./llm";
 import {
   approxSize,
@@ -65,9 +67,15 @@ const VALIDATORS: Record<string, (d: unknown) => string | null> = {
   submit_bom: (d) => (arr(asObj(d).items).some(isObj) ? null : "the items array is missing or empty"),
   submit_electronics: (d) => (arr(asObj(d).components).some(isObj) ? null : "the components array is missing or empty"),
   submit_firmware: (d) =>
-    arr(asObj(d).files).some((f) => isObj(f) && typeof f.content === "string" && f.content.trim().length > 0)
+    arr(asObj(d).files).some(
+      (f) =>
+        isObj(f) &&
+        typeof f.content === "string" &&
+        !/\.(ini|json|ya?ml|toml|txt|md|cfg)$/i.test(String(f.path || "")) &&
+        f.content.trim().split("\n").length >= 15,
+    )
       ? null
-      : "no source files with content",
+      : "no real source code: include the complete main program (e.g. src/main.cpp or the .ino sketch), not only build config",
   submit_assembly: (d) => (arr(asObj(d).steps).some(isObj) ? null : "the steps array is missing or empty"),
 };
 
@@ -341,6 +349,7 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
 
   const aArch = run.agent("architect", "architect", "Architect", "Turns the request into a product brief: subsystems, envelopes, interfaces, key components");
   const aCad = run.agent("cad", "cad", "CAD lead", "Spawns one CAD engineer per subsystem and merges their parts");
+  const aRes = run.agent("research", "sourcing", "Web research", "Searches the live web (Keenable) for prices, stock and suppliers of the key components");
   const aSrc = run.agent("sourcing", "sourcing", "Sourcing", "Bill of materials with real part numbers, prices and suppliers");
   const aEl = run.agent("electronics", "electronics", "Electronics", "Netlist, pinout, power budget and wiring steps");
   const aFw = run.agent("firmware", "firmware", "Firmware", "Complete firmware using the netlist pin assignments");
@@ -375,7 +384,7 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
     );
   } catch (err) {
     run.fail(aArch, err);
-    for (const a of [aCad, aSrc, aEl, aFw, aInt, aAsm, aRev]) run.skip(a, "architect failed");
+    for (const a of [aCad, aRes, aSrc, aEl, aFw, aInt, aAsm, aRev]) run.skip(a, "architect failed");
     if (!project.brief) {
       project.status = "error";
       project.error = `Architect failed: ${(err as Error)?.message || err}`;
@@ -462,16 +471,34 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
     return project.cad || null;
   })();
 
+  /* ---------------- 2b. Web research (Keenable), in parallel with CAD and electronics ---------------- */
+  const researchP = (async (): Promise<WebResearch[]> => {
+    if (finished(aRes)) return project.research || [];
+    run.start(aRes, "keenable");
+    try {
+      const research = await runResearch(brief);
+      project.research = research;
+      const hits = research.reduce((s, r) => s + r.results.length, 0);
+      if (!hits) throw new Error("no search results");
+      run.done(aRes, `${research.length} searches, ${hits} results`);
+      return research;
+    } catch (err) {
+      run.fail(aRes, err);
+      return project.research || [];
+    }
+  })();
+
   /* ---------------- Sourcing (runs once electronics is known so the BOM covers the netlist) ---------------- */
   const runSourcing = async (el: ElectronicsSpec | null): Promise<BomItem[] | null> => {
     if (finished(aSrc)) return project.bom || null;
+    const research = await researchP;
     try {
       const compTable = el
         ? el.components.map((c) => `${c.id} | ${c.name} | ${c.partNumber || "-"} | ${c.value || "-"} | ${c.kind}`).join("\n")
         : undefined;
       const res = await run.call(aSrc, "sourcing", {
         system: P.SOURCING_SYSTEM,
-        user: P.sourcingUser(briefJson, compTable),
+        user: P.sourcingUser(briefJson, compTable, research.length ? researchForPrompt(research) : undefined),
         tool: "submit_bom",
         desc: "Submit the full bill of materials.",
         schema: S.bomSchema,
@@ -612,6 +639,44 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
     `Pipeline ${project.status} in ${r1((Date.now() - run.startedAt) / 1000)}s · ${project.cad?.parts.length || 0} parts · ${totalIn} tokens in / ${totalOut} out${errors ? ` · ${errors} agent error(s)` : ""}`,
   );
   run.touch();
+}
+
+/* ------------------------------------------------------------------ */
+/* Web research                                                        */
+/* ------------------------------------------------------------------ */
+
+const RESEARCH_TOPICS = 8;
+
+/** Search the web for the brief's key components (price, stock, suppliers) plus comparable products on the market. */
+async function runResearch(brief: ProductBrief): Promise<WebResearch[]> {
+  const seen = new Set<string>();
+  const topics: { topic: string; query: string }[] = [];
+  for (const k of brief.keyComponents) {
+    const id = (k.partNumber || k.name).trim();
+    if (!id || seen.has(id.toLowerCase())) continue;
+    seen.add(id.toLowerCase());
+    topics.push({ topic: k.name, query: `${k.partNumber ? `${k.partNumber} ${k.name}` : k.name} price buy` });
+    if (topics.length >= RESEARCH_TOPICS) break;
+  }
+  topics.push({ topic: "market", query: `${brief.name} ${brief.category || ""} DIY kit price`.replace(/\s+/g, " ") });
+  const settled = await Promise.allSettled(
+    topics.map(async (t) => ({ ...t, results: await webSearch(t.query, { maxResults: 4, snippetMaxLength: 360 }) })),
+  );
+  const ok = settled.filter((r): r is PromiseFulfilledResult<WebResearch> => r.status === "fulfilled").map((r) => r.value);
+  if (!ok.length && settled[0]?.status === "rejected") throw settled[0].reason;
+  return ok;
+}
+
+function researchForPrompt(research: WebResearch[]): string {
+  return research
+    .map(
+      (r) =>
+        `## ${r.topic} (query: "${r.query}")\n` +
+        r.results
+          .map((x, i) => `${i + 1}. ${x.title}\n   ${x.url}${x.snippet ? `\n   ${x.snippet.replace(/\s+/g, " ").slice(0, 320)}` : ""}`)
+          .join("\n"),
+    )
+    .join("\n\n");
 }
 
 /* ------------------------------------------------------------------ */

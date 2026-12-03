@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CatalogEntry, HealthInfo, LogEvent, Project, ProjectStatus, ProjectSummary } from "@protoforge/shared";
+import type { CatalogEntry, Commerce, HealthInfo, LogEvent, Project, ProjectStatus, ProjectSummary, WebResult } from "@protoforge/shared";
 
 /* ------------------------------------------------------------------ */
 /* Typed HTTP client                                                   */
@@ -79,6 +79,26 @@ export function refineProject(id: string, instruction: string): Promise<{ id: st
 
 export function getProjectLogs(id: string): Promise<LogEvent[]> {
   return request<LogEvent[]>(`/projects/${encodeURIComponent(id)}/logs`);
+}
+
+/** Web search through the server (Keenable). */
+export function searchWeb(q: string): Promise<{ query: string; results: WebResult[] }> {
+  return request(`/search?q=${encodeURIComponent(q)}`);
+}
+
+/** List (or re-price) the design package for sale on Creem. */
+export function listForSale(id: string, priceCents: number): Promise<Commerce> {
+  return request<Commerce>(`/projects/${encodeURIComponent(id)}/listing`, { method: "POST", body: JSON.stringify({ priceCents }) });
+}
+
+/** Start a hosted Creem checkout; the caller redirects to checkoutUrl. */
+export function startCheckout(id: string, email?: string): Promise<{ checkoutId: string; checkoutUrl: string }> {
+  return request(`/projects/${encodeURIComponent(id)}/checkout`, { method: "POST", body: JSON.stringify({ email }) });
+}
+
+/** Confirm a purchase from Creem's signed success redirect; params must keep their URL order. */
+export function confirmPurchase(id: string, params: [string, string][]): Promise<{ ok: true; commerce: Commerce }> {
+  return request(`/projects/${encodeURIComponent(id)}/checkout/confirm`, { method: "POST", body: JSON.stringify({ params }) });
 }
 
 export function projectStreamUrl(id: string): string {
