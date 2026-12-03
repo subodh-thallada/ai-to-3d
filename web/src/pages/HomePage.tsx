@@ -1,51 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Boxes,
-  CircuitBoard,
-  ClipboardCheck,
-  CodeXml,
-  Container,
-  CornerDownLeft,
-  FolderOpen,
-  Globe,
-  Layers,
-  Package,
-  RefreshCw,
-  Sparkles,
-  Trash,
-  TriangleExclamationPoint,
-  Wrench,
-} from "lucide-react";
+import { ArrowUp, FolderOpen, RefreshCw, Trash, TriangleExclamationPoint } from "lucide-react";
 import type { ProjectSummary } from "@protoforge/shared";
 import { createProject, deleteProject, listProjects } from "../api";
-import { Badge, Button, EmptyState, Skeleton, Spinner, StatusPill } from "../components/ui";
+import { Button, EmptyState, Skeleton, Spinner, StatusPill } from "../components/ui";
 import { cn, fmtNum, fmtRelative, fmtUsd } from "../lib/format";
 import { useHealth } from "../lib/hooks";
 import { scoreColor } from "../lib/metrics";
 
-const EXAMPLES = [
-  "Build a 5-inch FPV racing drone",
-  "Build an iPhone",
-  "Build a 6-DOF desktop robot arm",
-  "Build a smart weather station",
-  "Build a two-wheeled self-balancing robot",
-  "Build a mechanical keyboard",
-];
-
-const PIPELINE: { name: string; icon: typeof Boxes; desc: string; via?: string }[] = [
-  { name: "Architect", icon: Sparkles, desc: "Product brief, subsystems, envelopes & interface coordinates" },
-  { name: "CAD sub-agents", icon: Boxes, desc: "One agent per subsystem models custom parts and joints" },
-  { name: "Web research", icon: Globe, desc: "Live prices and suppliers for the key components", via: "Keenable" },
-  { name: "Sourcing", icon: Package, desc: "Real purchasable parts, part numbers, prices" },
-  { name: "Electronics", icon: CircuitBoard, desc: "Netlist, pin-level wiring, power budget" },
-  { name: "Firmware", icon: CodeXml, desc: "Buildable source, libraries, pin map" },
-  { name: "Integration", icon: Layers, desc: "Cross-subsystem mates, links CAD ↔ BOM ↔ circuit" },
-  { name: "Solid build", icon: Container, desc: "STEP, STL and GLB files, mass and interference checks", via: "Boat" },
-  { name: "Assembly", icon: Wrench, desc: "Ordered build steps tied to 3D parts" },
-  { name: "Review", icon: ClipboardCheck, desc: "Deterministic checks + engineering reviewer" },
-];
+const EXAMPLES = ["FPV racing drone", "Desktop robot arm", "Smart weather station", "Mechanical keyboard"];
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -87,7 +50,7 @@ function PromptBox() {
 
   return (
     <div>
-      <div className="rounded-xl border border-line-strong bg-panel transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15">
+      <div className="rounded-xl border border-line-strong bg-panel shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-colors focus-within:border-accent/70">
         <label htmlFor="prompt" className="sr-only">
           Describe the product to build
         </label>
@@ -97,25 +60,20 @@ function PromptBox() {
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={onKeyDown}
-          rows={4}
+          rows={3}
           maxLength={4000}
           disabled={submitting}
-          placeholder="Describe a product… e.g. “Build a 5-inch FPV racing drone with GPS rescue and a 6S battery”"
-          className="block w-full resize-none rounded-t-xl bg-transparent px-4 pt-3.5 pb-2 text-[15px] leading-relaxed text-ink placeholder:text-ink-faint outline-none disabled:opacity-60"
+          placeholder="A compact Bluetooth speaker with a volume knob and an LED ring…"
+          className="block w-full resize-none rounded-t-xl bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-relaxed text-ink placeholder:text-ink-faint outline-none disabled:opacity-60"
         />
-        <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
-          <div className="hidden items-center gap-2 text-[11.5px] text-ink-faint sm:flex">
-            <kbd className="rounded border border-line-strong bg-panel-2 px-1.5 font-mono text-[10.5px] text-ink-dim">{isMac ? "⌘" : "Ctrl"}</kbd>
-            <span>+</span>
-            <kbd className="inline-flex items-center rounded border border-line-strong bg-panel-2 px-1.5 py-[1px] text-ink-dim">
-              <CornerDownLeft size={10} />
-            </kbd>
-            <span>to generate</span>
-            {prompt.length > 3500 && <span className="font-mono text-warn">{fmtNum(prompt.length)}/4000</span>}
-          </div>
+        <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-3">
+          <span className="hidden pl-1 text-[11.5px] text-ink-faint sm:inline">
+            {isMac ? "⌘" : "Ctrl"} + Enter
+            {prompt.length > 3500 && <span className="ml-2 text-warn tabular-nums">{fmtNum(prompt.length)}/4000</span>}
+          </span>
           <Button variant="primary" size="md" className="ml-auto" onClick={() => void submit()} disabled={!prompt.trim() || submitting}>
-            {submitting ? <Spinner className="text-[#1a0d02]" /> : <Sparkles size={14} />}
-            {submitting ? "Starting pipeline…" : "Generate product"}
+            {submitting ? <Spinner className="text-white" /> : <ArrowUp size={15} />}
+            {submitting ? "Starting…" : "Generate"}
           </Button>
         </div>
       </div>
@@ -130,25 +88,22 @@ function PromptBox() {
         <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-[12.5px] text-warn">
           <TriangleExclamationPoint size={14} className="mt-0.5 shrink-0" />
           <span>
-            The server has no <code className="font-mono">{health.provider === "verda" ? "VERDA_API_KEY" : "ANTHROPIC_API_KEY"}</code> configured — agent
-            runs will fail until it is set.
+            The server has no <code className="font-mono">{health.provider === "verda" ? "VERDA_API_KEY" : "ANTHROPIC_API_KEY"}</code>, so runs will fail.
           </span>
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
         {EXAMPLES.map((ex) => (
           <button
             key={ex}
             type="button"
             disabled={submitting}
             onClick={() => {
-              setPrompt(ex);
+              setPrompt(`Build a ${ex.toLowerCase()}`);
               ref.current?.focus();
             }}
-            onDoubleClick={() => void submit(ex)}
-            title="Click to use · double-click to generate"
-            className="h-7 rounded-full border border-line-strong bg-panel-2 px-3 text-[12px] text-ink-dim transition-colors outline-none hover:border-accent/50 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+            className="h-7 rounded-full border border-line px-3 text-[12px] text-ink-dim transition-colors outline-none hover:border-line-strong hover:bg-panel-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
           >
             {ex}
           </button>
@@ -158,30 +113,7 @@ function PromptBox() {
   );
 }
 
-function PipelineStrip() {
-  return (
-    <section aria-labelledby="how-title">
-      <h2 id="how-title" className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">
-        How it works
-      </h2>
-      <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-        {PIPELINE.map((s, i) => (
-          <li key={s.name} className="relative bg-panel px-3 py-3">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10.5px] text-ink-faint tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-              <s.icon size={14} className="shrink-0 text-accent" />
-              <span className="truncate text-[12.5px] font-medium text-ink">{s.name}</span>
-              {s.via && <Badge className="ml-auto">{s.via}</Badge>}
-            </div>
-            <p className="mt-1.5 text-[11.5px] leading-snug text-ink-dim">{s.desc}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string) => Promise<void> }) {
+function ProjectRow({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string) => Promise<void> }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -193,39 +125,28 @@ function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string
 
   const title = p.name || p.prompt;
   return (
-    <div className="group relative flex min-h-[148px] flex-col rounded-lg border border-line bg-panel transition-colors hover:border-line-strong">
-      <Link to={`/p/${encodeURIComponent(p.id)}`} className="flex flex-1 flex-col rounded-lg p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
-        <div className="flex items-start justify-between gap-2 pr-7">
-          <div className="min-w-0">
-            <div className="truncate text-[13.5px] font-semibold text-ink" title={title}>
-              {title}
-            </div>
-            <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-ink-dim">{p.tagline || (p.name ? p.prompt : "Generating product brief…")}</div>
+    <li className="group relative border-b border-line last:border-0">
+      <Link
+        to={`/p/${encodeURIComponent(p.id)}`}
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 outline-none transition-colors hover:bg-panel-2 focus-visible:bg-panel-2 sm:grid-cols-[minmax(0,1fr)_96px_72px_88px_52px_96px]"
+      >
+        <div className="min-w-0">
+          <div className="truncate text-[13.5px] font-medium text-ink" title={title}>
+            {title}
           </div>
+          <div className="truncate text-[12px] text-ink-faint">{p.tagline || (p.name ? p.prompt : "Generating…")}</div>
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <span className="justify-self-end sm:justify-self-start">
           <StatusPill status={p.status} />
-          {p.category && <Badge>{p.category}</Badge>}
-        </div>
-        <div className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-2.5 text-[11px]">
-          <div>
-            <div className="text-ink-faint">Parts</div>
-            <div className="font-mono text-ink tabular-nums">{p.partCount !== undefined ? fmtNum(p.partCount) : "—"}</div>
-          </div>
-          <div>
-            <div className="text-ink-faint">Cost</div>
-            <div className="font-mono text-ink tabular-nums">{fmtUsd(p.costUsd, { whole: (p.costUsd ?? 0) >= 1000 })}</div>
-          </div>
-          <div>
-            <div className="text-ink-faint">Score</div>
-            <div className="font-mono tabular-nums" style={{ color: scoreColor(p.score) }}>
-              {p.score !== undefined ? Math.round(p.score) : "—"}
-            </div>
-          </div>
-        </div>
-        <div className="mt-2 text-[10.5px] text-ink-faint" title={`Created ${new Date(p.createdAt).toLocaleString()}`}>
-          Updated {fmtRelative(p.updatedAt || p.createdAt)}
-        </div>
+        </span>
+        <span className="hidden text-right text-[12.5px] text-ink-dim tabular-nums sm:block">{p.partCount !== undefined ? fmtNum(p.partCount) : "—"}</span>
+        <span className="hidden text-right text-[12.5px] text-ink-dim tabular-nums sm:block">{fmtUsd(p.costUsd, { whole: (p.costUsd ?? 0) >= 1000 })}</span>
+        <span className="hidden text-right text-[12.5px] font-medium tabular-nums sm:block" style={{ color: scoreColor(p.score) }}>
+          {p.score !== undefined ? Math.round(p.score) : "—"}
+        </span>
+        <span className="hidden pr-7 text-right text-[12px] text-ink-faint sm:block" title={`Created ${new Date(p.createdAt).toLocaleString()}`}>
+          {fmtRelative(p.updatedAt || p.createdAt)}
+        </span>
       </Link>
       <button
         type="button"
@@ -246,14 +167,16 @@ function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: (id: string
         aria-label={confirming ? `Confirm delete ${title}` : `Delete ${title}`}
         title={confirming ? "Click again to delete" : "Delete project"}
         className={cn(
-          "absolute top-2.5 right-2.5 inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] outline-none transition focus-visible:ring-2 focus-visible:ring-accent/60",
-          confirming ? "border-bad/50 bg-bad/15 text-bad opacity-100" : "border-transparent text-ink-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-panel-3 hover:text-bad [@media(hover:none)]:opacity-100",
+          "absolute top-1/2 right-2 inline-flex h-6 -translate-y-1/2 items-center gap-1 rounded-md border px-1.5 text-[11px] outline-none transition focus-visible:ring-2 focus-visible:ring-accent/60",
+          confirming
+            ? "border-bad/50 bg-bad/15 text-bad opacity-100"
+            : "border-transparent text-ink-faint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-panel-3 hover:text-bad [@media(hover:none)]:opacity-100",
         )}
       >
         {deleting ? <Spinner size={12} /> : <Trash size={12} />}
         {confirming && !deleting && "Delete?"}
       </button>
-    </div>
+    </li>
   );
 }
 
@@ -297,12 +220,12 @@ function RecentProjects() {
 
   return (
     <section aria-labelledby="recent-title">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 id="recent-title" className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">
-          Recent projects {projects && projects.length > 0 && <span className="ml-1 font-mono text-ink-faint/80">{projects.length}</span>}
+      <div className="mb-2 flex items-center justify-between">
+        <h2 id="recent-title" className="text-[13px] font-medium text-ink">
+          Projects
         </h2>
         <Button variant="ghost" onClick={() => void load()} aria-label="Refresh projects">
-          <RefreshCw size={12} /> Refresh
+          <RefreshCw size={12} />
         </Button>
       </div>
       {error && (
@@ -315,57 +238,49 @@ function RecentProjects() {
           </Button>
         </div>
       )}
-      {loading && !projects ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[148px] rounded-lg" />
-          ))}
+      <div className="overflow-hidden rounded-lg border border-line bg-panel">
+        <div className="hidden grid-cols-[minmax(0,1fr)_96px_72px_88px_52px_96px] gap-x-4 border-b border-line px-4 py-2 text-[11.5px] text-ink-faint sm:grid">
+          <span>Name</span>
+          <span>Status</span>
+          <span className="text-right">Parts</span>
+          <span className="text-right">BOM</span>
+          <span className="text-right">Score</span>
+          <span className="pr-7 text-right">Updated</span>
         </div>
-      ) : projects && projects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} onDelete={onDelete} />
-          ))}
-        </div>
-      ) : !error ? (
-        <div className="rounded-lg border border-dashed border-line-strong">
-          <EmptyState icon={<FolderOpen size={26} />} title="No projects yet" className="min-h-[180px]">
-            Describe a product above — the agents will design it end to end and it will appear here.
+        {loading && !projects ? (
+          <div className="space-y-2 p-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
+          </div>
+        ) : projects && projects.length > 0 ? (
+          <ul>
+            {projects.map((p) => (
+              <ProjectRow key={p.id} p={p} onDelete={onDelete} />
+            ))}
+          </ul>
+        ) : !error ? (
+          <EmptyState icon={<FolderOpen size={24} />} title="No projects yet" className="min-h-[160px]">
+            Describe a product above to start one.
           </EmptyState>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </section>
   );
 }
 
 export default function HomePage() {
-  const { health } = useHealth();
-  const agents = health?.provider === "anthropic" ? "Claude agents" : "AI agents running on Verda";
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pt-8 pb-16 sm:px-8 sm:pt-14">
-        <section>
-          <h1 className="max-w-3xl text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-ink sm:text-[34px]">
-            Describe a product. Get the CAD, circuit, firmware and BOM.
-          </h1>
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-pretty text-ink-dim">
-            A pipeline of {agents} architects the product, models every custom part around real purchasable components, prices them from live web research, wires the electronics pin by pin and writes the firmware. Each design
-            is then built into real STEP and STL files, ready to sell as a design package.
-          </p>
-          <div className="mt-6 max-w-[880px]">
+      <div className="mx-auto flex max-w-[960px] flex-col gap-14 px-4 pt-[12vh] pb-16 sm:px-8">
+        <section className="mx-auto w-full max-w-[680px]">
+          <h1 className="text-center text-[28px] leading-tight font-semibold tracking-[-0.02em] text-balance text-ink sm:text-[34px]">What should we build?</h1>
+          <p className="mt-2 text-center text-[14px] text-ink-dim">One sentence in. CAD, circuit, firmware and a priced BOM out.</p>
+          <div className="mt-7">
             <PromptBox />
           </div>
         </section>
-        <PipelineStrip />
         <RecentProjects />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-[12px] text-ink-faint">
-          <Link to="/library" className="inline-flex items-center gap-1 rounded outline-none hover:text-ink focus-visible:text-ink">
-            Browse the component library <ArrowRight size={12} />
-          </Link>
-          <Link to="/landscape" className="inline-flex items-center gap-1 rounded outline-none hover:text-ink focus-visible:text-ink">
-            Industry landscape <ArrowRight size={12} />
-          </Link>
-        </div>
       </div>
     </div>
   );

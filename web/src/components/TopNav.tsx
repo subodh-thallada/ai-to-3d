@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { Database, HardDrive, Unplug } from "lucide-react";
 import { cn } from "../lib/format";
@@ -37,6 +38,8 @@ function StorageBadge() {
   }
   if (!health) return null;
   const mongo = health.storage === "mongodb";
+  // Healthy persistence needs no badge; only call out the fallback store.
+  if (mongo) return null;
   return (
     <span
       title={mongo ? "Projects are persisted in MongoDB" : `Projects are saved to a local JSON store${health.mongoError ? ` — MongoDB unavailable: ${health.mongoError}` : ""}`}
@@ -54,6 +57,16 @@ function StorageBadge() {
 /** The services this deployment runs on, each with its live state. Model ids live in the tooltip, not the bar. */
 function StackInfo() {
   const { health } = useHealth();
+  const ref = useRef<HTMLDetailsElement>(null);
+  // close the popover on any click outside it
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const el = ref.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    window.addEventListener("pointerdown", onDown);
+    return () => window.removeEventListener("pointerdown", onDown);
+  }, []);
   if (!health) return null;
   const models = health.models?.fast && health.models.fast !== health.models.heavy ? `${health.models.heavy} + ${health.models.fast}` : health.models?.heavy;
   const items = [
@@ -70,15 +83,26 @@ function StackInfo() {
       title: health.payments ? `Design packages are sold through Creem (${health.payments} mode)` : "Payments off (CREEM_API_KEY not set)",
     },
   ];
+  const allOn = items.every((s) => s.on);
   return (
-    <ul className="hidden items-center gap-3 md:flex" aria-label="Services">
-      {items.map((s) => (
-        <li key={s.name} title={s.title} className={cn("inline-flex cursor-default items-center gap-1.5 text-[11.5px]", s.on ? "text-ink-dim" : "text-ink-faint line-through decoration-ink-faint/60")}>
-          <span className={cn("h-1.5 w-1.5 rounded-full", s.on ? "bg-ok" : "bg-ink-faint")} aria-hidden />
-          {s.name}
-        </li>
-      ))}
-    </ul>
+    <details className="relative" ref={ref}>
+      <summary className="flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-[12px] text-ink-dim outline-none hover:bg-panel-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/60">
+        <span className={cn("h-1.5 w-1.5 rounded-full", allOn ? "bg-ok" : "bg-warn")} aria-hidden />
+        <span className="sm:hidden">Status</span>
+        <span className="hidden sm:inline">{allOn ? "All services up" : "Services"}</span>
+      </summary>
+      <ul className="absolute top-full right-0 z-50 mt-1.5 w-64 rounded-lg border border-line-strong bg-panel-2 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.5)]" aria-label="Services">
+        {items.map((s) => (
+          <li key={s.name} className="flex items-start gap-2 rounded-md px-2 py-1.5">
+            <span className={cn("mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full", s.on ? "bg-ok" : "bg-ink-faint")} aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-[12.5px] text-ink">{s.name}</span>
+              <span className="block text-[11.5px] leading-snug break-words text-ink-faint">{s.title}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -89,7 +113,7 @@ export function TopNav() {
         <Logo size={20} />
         <span className="hidden text-[13.5px] font-semibold tracking-tight text-ink sm:inline">Protoforge</span>
       </Link>
-      <nav className="flex min-w-0 items-center overflow-x-auto" aria-label="Primary">
+      <nav className="flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
         <NavItem to="/" matchPrefix="/p/">
           Studio
         </NavItem>

@@ -392,7 +392,7 @@ export function CadWorkspace({ model, bom, electronics, highlightIds, selectedId
                   value={explode}
                   onChange={(e) => setExplode(parseFloat(e.target.value))}
                   aria-label="Explode"
-                  className="h-1 w-20 cursor-pointer accent-[#ff7a1a]"
+                  className="h-1 w-20 cursor-pointer accent-[#5b8cff]"
                 />
                 <span className="w-7 text-right font-mono text-[10px] text-ink-faint">{Math.round(explode * 100)}%</span>
               </div>

@@ -1,28 +1,40 @@
 @import "tailwindcss";
 
-/* Design tokens — dark engineering workspace. Use as Tailwind classes: bg-bg, bg-panel, bg-panel-2, border-line,
-   text-ink, text-ink-dim, text-ink-faint, text-accent, bg-accent, text-ok, text-warn, text-bad, font-mono */
+/* Design tokens: neutral graphite workspace, one cool accent. Use as Tailwind classes: bg-bg, bg-panel, bg-panel-2,
+   border-line, text-ink, text-ink-dim, text-ink-faint, text-accent, bg-accent, text-ok, text-warn, text-bad, font-mono */
 @theme {
-  --color-bg: #0b0d12;
-  --color-panel: #12151c;
-  --color-panel-2: #181c25;
-  --color-panel-3: #1f2430;
-  --color-line: #262c3a;
-  --color-line-strong: #343c4f;
-  --color-ink: #e6e9ef;
-  --color-ink-dim: #a3abbd;
-  --color-ink-faint: #6b7489;
-  --color-accent: #ff7a1a;
-  --color-accent-2: #ffb36b;
-  --color-cyan: #38bdf8;
-  --color-ok: #34d399;
-  --color-warn: #fbbf24;
-  --color-bad: #f87171;
+  --color-bg: #0f1012;
+  --color-panel: #151618;
+  --color-panel-2: #1b1c1f;
+  --color-panel-3: #232428;
+  --color-line: #26272b;
+  --color-line-strong: #34363b;
+  --color-ink: #ededef;
+  --color-ink-dim: #a1a2a9;
+  --color-ink-faint: #8a8b93;
+  --color-accent: #5b8cff;
+  --color-accent-2: #7ea4ff;
+  --color-cyan: #5ec3e8;
+  --color-ok: #3ecf8e;
+  --color-warn: #f5a524;
+  --color-bad: #f0544f;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html, body, #root { height: 100%; }
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-::selection { background: rgba(255, 122, 26, 0.35); }
-* { scrollbar-width: thin; scrollbar-color: #343c4f transparent; }
+::selection { background: rgba(91, 140, 255, 0.35); }
+@layer base {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #34363b; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #45474d; }
+  ::-webkit-scrollbar-button { display: none; }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: #34363b transparent; }
+  }
+}
+:focus-visible { outline-color: var(--color-accent); }
+body { font-feature-settings: "cv11", "ss01"; }
+.tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }

@@ -25,7 +25,7 @@ function NotFound() {
       action={
         <Link
           to="/"
-          className="inline-flex h-8 items-center rounded-md border border-accent bg-accent px-3 text-[12.5px] font-semibold text-[#1a0d02] outline-none hover:bg-accent-2 focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="inline-flex h-8 items-center rounded-md border border-accent bg-accent px-3 text-[12.5px] font-semibold text-white outline-none hover:bg-accent-2 focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           Back to Studio
         </Link>

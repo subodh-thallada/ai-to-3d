@@ -1,0 +1,131 @@
+{
+  "title": "Choose the visual world for Protoforge",
+  "question": "The roll assigned the Supply-Catalog Plate. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Supply-Catalog Plate",
+      "kicker": "THE ROLL",
+      "lineage": "industrial supply catalogs (McMaster-Carr plates)",
+      "thesis": "Every design shown like a catalog plate: one crisp technical illustration, a tight spec table, the files right beside it.",
+      "palette": ["#f6f5f1", "#1d1f22", "#c9c7bf", "#2f6b3a", "#d98e04"],
+      "materials": ["technical illustration render", "hairline table rules", "uncoated catalog paper"],
+      "viewport": "Light paper workspace: a big grey edge-lined CAD illustration on the left, a short spec table and download rows on the right, tabs above, prompt bar in the header.",
+      "risk": "Can read dry if the illustration is small or the tables grow; it lives or dies on the render and on cutting text.",
+      "raised": [
+        { "from": "challenger-ikeda", "raise": "Chrome is two inks only (graphite on paper); colour appears solely as state." },
+        { "from": "challenger-ticket-wallet", "raise": "Pipeline stages stamp their state (done, failed, skipped) and never disappear." },
+        { "from": "challenger-streaming-wall", "raise": "Cards show name, render and one number; every other detail appears on focus." }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "label": "Studio Cyclorama",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "product photography studios: seamless sweep, softbox key light",
+      "thesis": "Each design sits on a seamless studio sweep like a product shoot, the interface quiet around it.",
+      "palette": ["#e9e8e4", "#fbfbf9", "#202124", "#8a8c91", "#ff5a1f"],
+      "materials": ["seamless paper sweep", "soft floor shadow", "matte anodised finishes"],
+      "viewport": "Full-width studio stage with the model lit on a sweep, a thin floating toolbar, key numbers as a caption strip under it, tabs below.",
+      "risk": "The most familiar of the set: close to what premium hardware sites already do.",
+      "html": ".impeccable/mocks/decision/model-pick.html"
+    },
+    {
+      "id": "challenger-transit",
+      "label": "Transit Diagram",
+      "verdict": "competitive",
+      "lineage": "metropolitan rail maps on midnight enamel",
+      "thesis": "The agent pipeline drawn as a rail map: each agent a station, parallel CAD branches as lines merging at interchanges.",
+      "palette": ["#0f1a3a", "#f3f1ea", "#e5413a", "#2f6fe0", "#f2a93b", "#2fa86a"],
+      "materials": ["enamel ground", "45 degree line bends", "porcelain station ticks"],
+      "viewport": "Midnight shell, model centre-right, the pipeline as a compact line map on the left with the live station pulsing.",
+      "case": "Fuses cleanly: the pipeline really is parallel branches merging; loses on identification for makers.",
+      "risk": "The map can upstage the model, and dark enamel fights a professional CAD render.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-midnight-transit-diagram-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-transit.html"
+    },
+    {
+      "id": "challenger-mono-canon",
+      "label": "Monochrome Product Canon",
+      "verdict": "competitive",
+      "lineage": "software marketing in one neutral scale",
+      "thesis": "Near-black on near-white, one accent used a handful of times, every claim backed by the interface itself.",
+      "palette": ["#fafafa", "#0a0a0a", "#737373", "#e5e5e5", "#3b5bfd"],
+      "materials": ["neutral scale", "soft radial grounds", "hairline ghost buttons"],
+      "viewport": "White shell, model framed on a soft radial ground, two-weight sans, numbers as a quiet row, one blue primary action.",
+      "case": "Holds product clarity; loses on identity, since it reads like every SaaS.",
+      "risk": "Indistinguishable from many AI tools; little that says hardware.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-monochrome-product-marketing-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-mono-canon.html"
+    },
+    {
+      "id": "challenger-ikeda",
+      "label": "Datamatics Field",
+      "verdict": "declined",
+      "lineage": "Ryoji Ikeda barcode fields",
+      "thesis": "Pure black and white data strobing in barcode columns.",
+      "palette": ["#000000", "#ffffff"],
+      "materials": ["hairline bars", "monospace numerics"],
+      "viewport": "Barcode field framing the model.",
+      "case": "Fuses poorly: neither judges nor makers read hardware design as a data artwork.",
+      "kept": "Total palette discipline: two inks for chrome, colour only for state.",
+      "risk": "Unreadable as a working tool.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "challenger-ticket-wallet",
+      "label": "Jet-Age Ticket Wallet",
+      "verdict": "declined",
+      "lineage": "carbon-copy airline coupons",
+      "thesis": "The run as a coupon book; each stage tears off.",
+      "palette": ["#1b2a52", "#c8262d", "#ffffff", "#5b3f8c"],
+      "materials": ["carbon numerals", "coupon stock"],
+      "viewport": "Project as a wallet of coupons.",
+      "case": "Fuses poorly: travel ephemera says nothing about building hardware.",
+      "kept": "States stamp themselves and nothing silently disappears.",
+      "risk": "Novelty over clarity.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-jet-age-ticket-wallet-hero.webp"
+    },
+    {
+      "id": "challenger-streaming-wall",
+      "label": "Streaming Title Wall",
+      "verdict": "declined",
+      "lineage": "streaming catalog rows",
+      "thesis": "Projects as poster rows that expand on focus.",
+      "palette": ["#141414", "#e50914", "#ffffff"],
+      "materials": ["poster tiles", "row dimming"],
+      "viewport": "Rows of project posters.",
+      "case": "Fuses poorly: entertainment browsing, not engineering work.",
+      "kept": "Metadata appears only on focus, so the wall stays wordless.",
+      "risk": "Reads like a media app.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall-hero.webp"
+    },
+    {
+      "id": "challenger-crouwel",
+      "label": "Crouwel Grid Specimen",
+      "verdict": "declined",
+      "lineage": "Wim Crouwel gridded posters",
+      "thesis": "Letterforms built on a visible construction grid.",
+      "palette": ["#ffffff", "#1a1a1a", "#2b59c3"],
+      "materials": ["construction grid", "grid-built type"],
+      "viewport": "A visible grid with monumental type.",
+      "case": "Fuses poorly: a type poster, while the product's hero is a 3D object.",
+      "kept": "The grid is a real, toggleable state rather than decoration.",
+      "risk": "Typography upstages the model.",
+      "hero": "https://impeccable.style/worlds/cards/crouwel-grid-specimen-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "The dark AI-workspace look this category ships (near-black panels, one accent), executed cleanly.",
+    "palette": ["#0b0d12", "#151922", "#e6e9ef", "#5b8cff"],
+    "materials": ["dark panels", "hairline borders", "orbit viewer"],
+    "viewport": "Dark shell, side panel of agents, model viewer centre, tabs above.",
+    "risk": "Indistinguishable from the competition by design; close to the current site.",
+    "html": ".impeccable/mocks/decision/canon.html"
+  },
+  "steer": true
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HaloBeat One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--ink:#0a0a0a;--grey:#737373;--hair:#e5e5e5;--acc:#3b5bfd;
+--t1:#525252;--t2:#2b2b2b;--fb:#121212;--ft:#2a2a2a;--s1:#1d1d1d;--s2:#0e0e0e;--grille:#191919;--hole:#030303;--edge:#9a9a9a;--k1:#e8e8e8;--k2:#7a7a7a;--k3:#3a3a3a;--k4:#ededed;--k5:#d6d6d6;--led:#3b5bfd;--ledoff:#3d3d3d;--groove:#0c0c0c;--port:#030303;--portin:#333;--foot:#0a0a0a;--shadow:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{position:relative;background:var(--bg);color:var(--ink);font-family:"Geist",system-ui,sans-serif;font-size:14px;line-height:1.3;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:0}
+.on{fill:var(--led);stroke:var(--led);stroke-width:2.4;stroke-opacity:.25}.off{fill:var(--ledoff)}
+header{height:64px;display:grid;grid-template-columns:1fr 480px 1fr;align-items:center;padding:0 32px;border-bottom:1px solid var(--hair)}
+.left{display:flex;align-items:center;gap:40px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.02em}
+nav{display:flex;gap:24px;color:var(--grey)}nav .cur{color:var(--ink)}
+.refine{display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 14px;border:1px solid var(--hair);border-radius:10px;background:#fff}
+.refine input{flex:1;height:100%;outline:0}.refine input::placeholder{color:var(--grey)}
+.refine kbd{font:inherit;font-size:12px;color:var(--grey);border:1px solid var(--hair);border-radius:6px;padding:3px 7px}
+.end{justify-self:end;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.head{position:absolute;top:64px;left:32px;right:32px;height:132px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px}
+h1{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.sub{margin-top:12px;display:flex;align-items:center;gap:12px;color:var(--grey);font-size:16px}
+.status{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--hair);border-radius:12px;color:var(--ink);font-size:13px;background:#fff}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.actions{display:flex;gap:10px}
+.ghost{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--hair);border-radius:10px;background:#fff}
+.ghost span{color:var(--grey)}
+.primary{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600}
+.tabs{position:absolute;top:196px;left:32px;right:32px;height:44px;display:flex;gap:28px;border-bottom:1px solid var(--hair)}
+.tabs button{color:var(--grey);padding:0}.tabs .cur{color:var(--ink);box-shadow:inset 0 -1.5px 0 var(--ink)}
+.stage{position:absolute;top:264px;left:32px;right:32px;height:452px;border-radius:24px;border:1px solid var(--hair);overflow:hidden;background:radial-gradient(ellipse 46% 62% at 50% 50%,#fff 0%,#f3f3f3 50%,#e7e7e7 100%)}
+.spk{overflow:visible;position:absolute;left:50%;top:50%;transform:translate(-50%,-47%)}
+.note{position:absolute;left:28px;bottom:24px;display:flex;align-items:center;gap:8px;color:var(--grey);font-size:13px}.note b{color:var(--ink);font-weight:400}
+.dims{position:absolute;right:28px;top:24px;color:var(--grey);font-size:13px;font-variant-numeric:tabular-nums}
+.views{position:absolute;right:24px;bottom:20px;display:flex;padding:3px;border:1px solid var(--hair);border-radius:10px;background:#fff}
+.views button{height:28px;padding:0 12px;border-radius:7px;font-size:13px;color:var(--grey)}.views .cur{background:#f0f0f0;color:var(--ink)}
+.bottom{position:absolute;top:744px;left:32px;right:32px;display:grid;grid-template-columns:1fr 620px;gap:56px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hair);padding-top:22px}
+.nums b{display:block;font-size:32px;font-weight:400;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{color:var(--grey);font-size:13px}
+table{width:100%;border-collapse:collapse}
+td{height:32px;border-top:1px solid var(--hair)}
+td.size{color:var(--grey);text-align:right;font-variant-numeric:tabular-nums;padding-right:20px}
+td.act{text-align:right;width:40px}
+td.act button{width:28px;height:24px;display:inline-grid;place-items:center;border:1px solid var(--hair);border-radius:7px;background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="left"><div class="brand"><svg width="18" height="18" viewBox="0 0 18 18"><rect width="18" height="18" rx="5" fill="#0a0a0a"/><path d="M5 13V5h5a2.5 2.5 0 0 1 0 5H5" fill="none" stroke="#fafafa" stroke-width="1.8"/></svg>Protoforge</div><nav><a>Studio</a><a class="cur">Projects</a><a>Library</a></nav></div>
+  <form class="refine"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#737373" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v3M8 11v3M2 8h3M11 8h3M3.8 3.8l2 2M10.2 10.2l2 2"/></svg><input placeholder="Describe a change…"><kbd>Enter</kbd></form>
+  <div class="end">ST</div>
+</header>
+<section class="head">
+  <div><h1>HaloBeat One</h1><div class="sub">Turn the sound up. Watch it glow.<span class="status"><i></i>Complete</span></div></div>
+  <div class="actions">
+    <button class="ghost">List on Creem<span>$19.00</span></button>
+    <button class="primary"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Download STEP</button>
+  </div>
+</section>
+<div class="tabs"><button class="cur">Overview</button><button>3D CAD</button><button>Electronics</button><button>Firmware</button><button>BOM</button><button>Assembly</button><button>Review</button></div>
+<section class="stage">
+  <div class="dims">104 × 96 × 100 mm</div>
+<svg class="spk" width="500" height="423" viewBox="-30 -142 215 182" role="img" aria-label="HaloBeat One speaker, three-quarter view">
+<defs>
+<linearGradient id="gt" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+<linearGradient id="gf" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fb)"/><stop offset="1" style="stop-color:var(--ft)"/></linearGradient>
+<linearGradient id="gs"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+<linearGradient id="gk"><stop offset="0" style="stop-color:var(--k2)"/><stop offset=".3" style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:var(--k3)"/></linearGradient>
+<radialGradient id="gsh"><stop offset="0" style="stop-color:var(--shadow);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--shadow);stop-opacity:0"/></radialGradient>
+<pattern id="ph" width="4" height="3.46" patternUnits="userSpaceOnUse"><circle cx="1" cy=".87" r=".9" style="fill:var(--hole)"/><circle cx="3" cy="2.6" r=".9" style="fill:var(--hole)"/></pattern>
+<clipPath id="hull"><path d="M6.8 1.55L94.1 21.35Q100.9 22.9 106.9 19.3L144.9-3.5Q150.9-7.1 150.9-14.1V-96.1Q150.9-103.1 144.1-104.65L56.8-124.45Q50-126 44-122.4L6-99.6Q0-96 0-89V-7Q0 0 6.8 1.55Z"/></clipPath>
+</defs>
+<ellipse cx="90" cy="6" rx="104" ry="26" fill="url(#gsh)"/>
+<g style="fill:var(--foot)"><ellipse cx="19" cy="5.8" rx="5.5" ry="2.4"/><ellipse cx="95" cy="23.6" rx="5.5" ry="2.4"/><ellipse cx="135" cy="4.8" rx="4.6" ry="2.2"/></g>
+<g clip-path="url(#hull)">
+<g transform="matrix(.97 .22 0 -1 0 0)"><rect width="104" height="96" fill="url(#gf)"/><rect x="9" y="9" width="86" height="60" rx="5" style="fill:var(--grille)"/><rect x="9" y="9" width="86" height="60" rx="5" fill="url(#ph)"/><circle cx="52" cy="82" r="1.3" style="fill:var(--led)"/></g>
+<g transform="matrix(.5 -.3 0 -1 100.9 22.9)"><rect width="100" height="96" fill="url(#gs)"/><rect x="72" y="10" width="11" height="4" rx="2" style="fill:var(--port)"/><rect x="73.6" y="11.5" width="7.8" height="1" rx=".5" style="fill:var(--portin)"/></g>
+<g transform="matrix(.97 .22 .5 -.3 0 -96)"><rect width="104" height="100" fill="url(#gt)"/><circle cx="52" cy="50" r="24" fill="none" stroke-width="4.4" style="stroke:var(--groove)"/>
+<circle class="off" cx="76" cy="50" r="1.8"/><circle class="off" cx="72.78" cy="62" r="1.8"/><circle class="off" cx="64" cy="70.78" r="1.8"/><circle class="off" cx="52" cy="74" r="1.8"/><circle class="on" cx="40" cy="70.78" r="1.8"/><circle class="on" cx="31.22" cy="62" r="1.8"/>
+<circle class="on" cx="28" cy="50" r="1.8"/><circle class="on" cx="31.22" cy="38" r="1.8"/><circle class="on" cx="40" cy="29.22" r="1.8"/><circle class="on" cx="52" cy="26" r="1.8"/><circle class="on" cx="64" cy="29.22" r="1.8"/><circle class="on" cx="72.78" cy="38" r="1.8"/>
+<circle cx="53" cy="48.5" r="19.5" style="fill:var(--shadow)" opacity=".3"/><circle cx="52" cy="50" r="17" fill="url(#gk)"/></g>
+<g fill="none" stroke-linecap="round" style="stroke:var(--edge)"><path d="M0-96L100.9-73.1" stroke-width="2" opacity=".85"/><path d="M100.9-73.1L150.9-103.1" stroke-width="1.4" opacity=".5"/><path d="M100.9-73.1V22.9" stroke-width="1.6" opacity=".28"/></g>
+</g>
+<polygon points="56.89,-100.55 93.99,-98.57 93.99,-109.57 56.89,-111.55" fill="url(#gk)"/>
+<g transform="matrix(.97 .22 .5 -.3 0 -107)"><circle cx="52" cy="50" r="17" style="fill:var(--k4)"/><circle cx="52" cy="50" r="14.8" style="fill:var(--k5)"/><rect x="51" y="35.4" width="2" height="7" rx="1" style="fill:var(--ink)"/></g>
+</svg>
+  <div class="note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#0a0a0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg><b>179/179 valid solids</b>Built on Boat in 24 s</div>
+  <div class="views"><button class="cur">Iso</button><button>Front</button><button>Top</button><button>Exploded</button></div>
+</section>
+<section class="bottom">
+  <div class="nums">
+    <div><b>179</b><span>Parts</span></div>
+    <div><b>$345.33</b><span>BOM cost</span></div>
+    <div><b>834 g</b><span>Mass</span></div>
+    <div><b>66/100</b><span>Review score</span></div>
+  </div>
+  <table>
+    <tr><td>STEP assembly</td><td class="size">7.5 MB</td><td class="act"><button aria-label="Download STEP assembly"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button></td></tr>
+    <tr><td>STL zip</td><td class="size">1.1 MB</td><td class="act"><button aria-label="Download STL zip"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button></td></tr>
+    <tr><td>GLB</td><td class="size">1.4 MB</td><td class="act"><button aria-label="Download GLB"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button></td></tr>
+    <tr><td>Geometry report</td><td class="size">70 KB</td><td class="act"><button aria-label="Download geometry report"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button></td></tr>
+  </table>
+</section>
+</body>
+</html>

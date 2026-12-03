@@ -198,13 +198,63 @@ export function memoGeometry<T extends THREE.BufferGeometry>(key: string, make: 
   return g;
 }
 
-const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.EdgesGeometry>();
+const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 
-/** Cached CAD edge lines (feature edges with a 28° crease threshold). */
-export function getEdges(geo: THREE.BufferGeometry): THREE.EdgesGeometry {
+/**
+ * Feature edges: creases sharper than `thresholdDeg` between two faces that share the edge. Unlike
+ * THREE.EdgesGeometry, edges used by a single triangle are dropped: CSG output is full of T-junctions whose
+ * unpaired edges would otherwise draw as a web of diagonals across flat faces.
+ */
+function featureEdges(geo: THREE.BufferGeometry, thresholdDeg: number): THREE.BufferGeometry {
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute;
+  const index = geo.getIndex();
+  const triCount = index ? index.count / 3 : pos.count / 3;
+  const cosT = Math.cos(thresholdDeg * DEG);
+  // quantise to 1/1000 mm so coincident vertices from different triangles hash together
+  const q = (i: number) => `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
+  const normals: THREE.Vector3[] = [];
+  const firstFace = new Map<string, number>();
+  const out: number[] = [];
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  for (let t = 0; t < triCount; t++) {
+    const ids = [0, 1, 2].map((k) => (index ? index.getX(t * 3 + k) : t * 3 + k));
+    a.fromBufferAttribute(pos, ids[0]);
+    b.fromBufferAttribute(pos, ids[1]);
+    c.fromBufferAttribute(pos, ids[2]);
+    const n = new THREE.Vector3().subVectors(c, b).cross(new THREE.Vector3().subVectors(a, b));
+    if (n.lengthSq() < 1e-12) {
+      normals.push(n);
+      continue; // degenerate sliver: contributes no edges
+    }
+    normals.push(n.normalize());
+    const keys = ids.map(q);
+    for (let k = 0; k < 3; k++) {
+      const i0 = ids[k];
+      const i1 = ids[(k + 1) % 3];
+      const k0 = keys[k];
+      const k1 = keys[(k + 1) % 3];
+      if (k0 === k1) continue;
+      const key = k0 < k1 ? `${k0}|${k1}` : `${k1}|${k0}`;
+      const other = firstFace.get(key);
+      if (other === undefined) {
+        firstFace.set(key, t);
+        continue;
+      }
+      firstFace.delete(key);
+      if (normals[other].dot(n) <= cosT) out.push(pos.getX(i0), pos.getY(i0), pos.getZ(i0), pos.getX(i1), pos.getY(i1), pos.getZ(i1));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(out, 3));
+  return g;
+}
+
+export function getEdges(geo: THREE.BufferGeometry): THREE.BufferGeometry {
   let e = edgeCache.get(geo);
   if (!e) {
-    e = new THREE.EdgesGeometry(geo, 28);
+    e = featureEdges(geo, 28);
     edgeCache.set(geo, e);
   }
   return e;

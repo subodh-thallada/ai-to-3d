@@ -89,7 +89,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primar
 
 export function Button({ variant = "secondary", size = "sm", className, children, type = "button", ...rest }: ButtonProps) {
   const variants = {
-    primary: "bg-accent text-[#1a0d02] border-accent hover:bg-accent-2 hover:border-accent-2 font-semibold",
+    primary: "bg-accent text-white border-accent hover:bg-accent-2 hover:border-accent-2 font-medium",
     secondary: "bg-panel-2 text-ink border-line-strong hover:bg-panel-3",
     ghost: "bg-transparent text-ink-dim border-transparent hover:bg-panel-2 hover:text-ink",
     danger: "bg-bad/10 text-bad border-bad/40 hover:bg-bad/20",
@@ -133,7 +133,7 @@ export function Chip({ active, onClick, children, count }: { active?: boolean; o
 export function SectionTitle({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5", className)}>
-      <h3 className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">{children}</h3>
+      <h3 className="text-[13px] font-medium text-ink">{children}</h3>
       {right}
     </div>
   );

@@ -1,16 +1,24 @@
 import { useEffect, useState } from "react";
-import { CircleCheck, Download, Hammer, RefreshCw, Ship, TriangleExclamationPoint } from "lucide-react";
+import { CircleCheck, Download, RefreshCw, TriangleExclamationPoint } from "lucide-react";
 import type { Fabrication, FabricationFileKind, Project } from "@protoforge/shared";
 import { fabricate, getProject, projectFileUrl } from "../../api";
-import { Badge, Button, Card, Metric, SectionTitle, Spinner } from "../../components/ui";
-import { fmtDuration, fmtMass, fmtNum } from "../../lib/format";
+import { Button, Spinner } from "../../components/ui";
+import { fmtDuration, fmtNum } from "../../lib/format";
 import { useHealth } from "../../lib/hooks";
+import { InspectorSection } from "./Inspector";
 
 const FILE_LABELS: Record<FabricationFileKind, string> = {
-  step: "STEP assembly",
-  "stl-zip": "STL per part (zip)",
+  step: "STEP",
+  "stl-zip": "STL",
+  glb: "GLB",
+  report: "Report",
+};
+
+const FILE_HINTS: Record<FabricationFileKind, string> = {
+  step: "STEP assembly for CAD/CAM",
+  "stl-zip": "One STL per part (zip)",
   glb: "GLB model",
-  report: "Geometry report",
+  report: "Geometry report (JSON)",
 };
 
 function fmtBytes(n: number): string {
@@ -59,137 +67,123 @@ export function FabricationPanel({ project, onProject }: { project: Project; onP
   const r = fab?.report;
   const unexpected = r?.interferences.filter((i) => !i.joint) ?? [];
   const partName = (id: string) => project.cad?.parts.find((p) => p.id === id)?.name || id;
+  const canBuild = !!health?.sandbox && finished && hasCad;
 
   return (
-    <div>
-      <SectionTitle
-        right={
-          <div className="flex items-center gap-2">
-            <Badge tone="cyan" title="Built with CadQuery (OpenCascade) in an isolated Boat sandbox (boat.dev)">
-              Boat · CadQuery
-            </Badge>
-            {health?.sandbox && finished && hasCad && (
-              <Button onClick={build} disabled={busy || active}>
-                {busy || active ? <Spinner size={12} /> : fab ? <RefreshCw size={12} /> : <Hammer size={12} />}
-                {fab ? "Rebuild on Boat" : "Build on Boat"}
-              </Button>
-            )}
-          </div>
-        }
-      >
-        Manufacturing files — built on Boat
-      </SectionTitle>
-      <Card className="p-4">
-        {!fab && (
-          <p className="text-[12.5px] text-ink-dim">
-            Compile the CAD model into real B-rep solids: a STEP assembly for CAD/CAM, an STL per part for printing, a GLB, plus measured
-            volumes, masses and interference checks. {finished ? "" : "Runs automatically when the pipeline finishes the CAD."}
-          </p>
-        )}
+    <InspectorSection
+      title="Files"
+      aside={
+        canBuild ? (
+          <button
+            type="button"
+            onClick={build}
+            disabled={busy || active}
+            title={fab ? "Rebuild the solids in a Boat sandbox" : "Build STEP/STL/GLB in a Boat sandbox"}
+            className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11.5px] text-ink-faint outline-none hover:bg-panel-3 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          >
+            {busy || active ? <Spinner size={11} /> : <RefreshCw size={11} />}
+            {fab ? "Rebuild" : "Build"}
+          </button>
+        ) : undefined
+      }
+    >
+      {!fab && <p className="text-[12px] text-ink-faint">{finished ? "Not built yet." : "Builds when the CAD is ready."}</p>}
 
-        {fab && active && (
-          <div className="flex items-start gap-3">
-            <Spinner size={16} />
-            <div className="min-w-0 text-[12.5px] text-ink-dim">
-              <div className="font-medium text-ink">
-                {fab.status === "queued" ? "Starting a Boat sandbox…" : `Building ${fmtNum(project.cad?.parts.length)} parts in sandbox ${fab.sandboxId}`}
-              </div>
-              <div className="mt-0.5 text-[11.5px] text-ink-faint">
-                {fab.installed ? "First build: installing CadQuery in the sandbox (later builds start from a saved snapshot). " : ""}
-                {fab.timings.bootMs ? `Sandbox ready in ${fmtDuration(fab.timings.bootMs)}.` : ""}
-              </div>
-              {fab.logTail && <pre className="mt-2 max-h-28 overflow-auto rounded-md bg-panel-2 p-2 font-mono text-[10.5px] text-ink-faint">{fab.logTail}</pre>}
-            </div>
-          </div>
-        )}
+      {fab && active && (
+        <div className="flex items-center gap-2 text-[12.5px] text-ink-dim">
+          <Spinner size={13} />
+          {fab.status === "queued" ? "Starting sandbox…" : `Building ${fmtNum(project.cad?.parts.length)} solids…`}
+        </div>
+      )}
 
-        {fab?.status === "error" && (
-          <div role="alert" className="flex items-start gap-2 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-[12px] text-bad">
-            <TriangleExclamationPoint size={13} className="mt-0.5 shrink-0" />
-            <div className="min-w-0">
-              <div>Boat build failed: {fab.error}</div>
-              {fab.logTail && <pre className="mt-1.5 max-h-28 overflow-auto font-mono text-[10.5px] whitespace-pre-wrap opacity-80">{fab.logTail}</pre>}
-            </div>
-          </div>
-        )}
+      {fab?.status === "error" && (
+        <div role="alert" className="flex items-start gap-2 rounded-md border border-bad/40 bg-bad/10 px-2.5 py-2 text-[12px] text-bad">
+          <TriangleExclamationPoint size={13} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words">Build failed: {fab.error}</span>
+        </div>
+      )}
 
-        {fab?.status === "done" && r && (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-              <Metric
-                label="Solids"
-                value={`${fmtNum(r.parts - r.failed)}/${fmtNum(r.parts)}`}
-                sub={r.invalid ? `${r.invalid} invalid` : r.envelopes ? `${r.envelopes} bought parts as envelopes` : "all valid"}
-              />
-              <Metric label="Measured mass" value={fmtMass(r.totalMassG)} sub={`${fmtNum(r.totalVolume / 1000, 1)} cm³ of material`} />
-              <Metric
-                label="Interferences"
-                value={<span className={r.unexpectedCount ? "text-warn" : "text-ok"}>{fmtNum(r.unexpectedCount)}</span>}
-                sub={`not mated · ${fmtNum(r.pairsChecked)} pairs checked${r.pairsSkipped ? `, ${fmtNum(r.pairsSkipped)} skipped` : ""}`}
-              />
-              <Metric
-                label="Build time"
-                value={fmtDuration(fab.timings.totalMs)}
-                sub={fab.snapshot ? `from snapshot ${fab.snapshot}` : fab.installed ? `incl. CadQuery install${fab.timings.installS ? ` (${fab.timings.installS}s)` : ""}` : "Boat sandbox"}
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {fab.files.map((f) => (
-                <a
-                  key={f.name}
-                  href={projectFileUrl(project.id, f.name)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-panel-2 px-3 text-[12px] text-ink outline-none hover:bg-panel-3 focus-visible:ring-2 focus-visible:ring-accent/60"
-                >
+      {fab?.status === "done" && r && (
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-1.5">
+            {fab.files.map((f) => (
+              <a
+                key={f.name}
+                href={projectFileUrl(project.id, f.name)}
+                title={FILE_HINTS[f.kind]}
+                className={
+                  f.kind === "step"
+                    ? "col-span-2 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-accent px-3 text-[12.5px] font-medium text-white outline-none hover:bg-accent-2 focus-visible:ring-2 focus-visible:ring-accent/60"
+                    : "inline-flex h-8 items-center justify-between gap-2 rounded-md border border-line-strong px-2.5 text-[12px] text-ink outline-none hover:bg-panel-3 focus-visible:ring-2 focus-visible:ring-accent/60"
+                }
+              >
+                <span className="inline-flex items-center gap-1.5">
                   <Download size={12} />
-                  {FILE_LABELS[f.kind]}
-                  <span className="font-mono text-[10.5px] text-ink-faint">{fmtBytes(f.size)}</span>
-                </a>
-              ))}
+                  {f.kind === "step" ? "Download STEP" : FILE_LABELS[f.kind]}
+                </span>
+                <span className={f.kind === "step" ? "text-[11px] text-white/70 tabular-nums" : "text-[10.5px] text-ink-faint tabular-nums"}>{fmtBytes(f.size)}</span>
+              </a>
+            ))}
+          </div>
+
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+            <dt className="text-ink-faint">Solids</dt>
+            <dd className="text-right text-ink tabular-nums">
+              {r.invalid || r.failed ? (
+                <span className="text-warn">
+                  {fmtNum(r.parts - r.failed - r.invalid)}/{fmtNum(r.parts)} valid
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <CircleCheck size={11} className="text-ok" />
+                  {fmtNum(r.parts)}/{fmtNum(r.parts)} valid
+                </span>
+              )}
+            </dd>
+            <dt className="text-ink-faint">Build</dt>
+            <dd className="text-right text-ink tabular-nums">{fmtDuration(fab.timings.totalMs)} on Boat</dd>
+          </dl>
+
+          {unexpected.length > 0 ? (
+            <details className="group rounded-md border border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
+                <span className="inline-flex items-center gap-1.5 text-warn">
+                  <TriangleExclamationPoint size={12} />
+                  {fmtNum(r.unexpectedCount)} overlaps
+                </span>
+                <span className="text-[11px] text-ink-faint group-open:hidden">Show</span>
+              </summary>
+              <ul className="max-h-48 space-y-1 overflow-y-auto border-t border-line px-2.5 py-2 text-[11.5px] text-ink-dim">
+                {unexpected.slice(0, 40).map((i) => (
+                  <li key={`${i.a}-${i.b}`} className="flex min-w-0 items-baseline gap-2">
+                    <span className="min-w-0 truncate" title={`${partName(i.a)} ↔ ${partName(i.b)}`}>
+                      {partName(i.a)} ↔ {partName(i.b)}
+                    </span>
+                    <span className="ml-auto shrink-0 font-mono text-[10.5px] text-ink-faint">{fmtNum(i.volume, 0)} mm³</span>
+                  </li>
+                ))}
+                {r.unexpectedCount > 40 && <li className="text-ink-faint">+{fmtNum(r.unexpectedCount - 40)} more in the report</li>}
+              </ul>
+            </details>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 text-[12px] text-ok">
+              <CircleCheck size={12} /> No overlaps
             </div>
+          )}
 
-            {unexpected.length > 0 ? (
-              <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-warn">
-                  <TriangleExclamationPoint size={12} /> Overlapping solids
-                </div>
-                <ul className="grid grid-cols-1 gap-x-6 gap-y-1 text-[11.5px] text-ink-dim md:grid-cols-2">
-                  {unexpected.slice(0, 12).map((i) => (
-                    <li key={`${i.a}-${i.b}`} className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="truncate">
-                        {partName(i.a)} ↔ {partName(i.b)}
-                      </span>
-                      <span className="ml-auto shrink-0 font-mono text-[10.5px] text-ink-faint">{fmtNum(i.volume, 1)} mm³</span>
-                    </li>
-                  ))}
-                </ul>
-                {r.unexpectedCount > 12 && <div className="mt-1 text-[11px] text-ink-faint">+{r.unexpectedCount - 12} more in the geometry report</div>}
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 text-[12px] text-ok">
-                <CircleCheck size={12} /> No unexpected overlaps between solids.
-              </div>
-            )}
-
-            {r.errors.length > 0 && (
-              <div className="text-[11.5px] text-ink-faint">
-                Could not build: {r.errors.map((e) => `${partName(e.id)} (${e.error})`).join("; ")}
-              </div>
-            )}
-          </div>
-        )}
-        {error && (
-          <div role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-[12px] text-bad">
-            <TriangleExclamationPoint size={13} className="mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-        {fab && (
-          <div className="mt-3 flex items-center gap-1.5 text-[10.5px] text-ink-faint">
-            <Ship size={11} /> Boat sandbox{fab.sandboxId ? ` ${fab.sandboxId}` : ""} · deleted after the build
-          </div>
-        )}
-      </Card>
-    </div>
+          {r.errors.length > 0 && <div className="text-[11.5px] text-ink-faint">Skipped: {r.errors.map((e) => partName(e.id)).join(", ")}</div>}
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="mt-2 text-[12px] text-bad">
+          {error}
+        </div>
+      )}
+      {!fab && canBuild && (
+        <Button variant="secondary" className="mt-2 w-full" onClick={build} disabled={busy}>
+          {busy ? <Spinner size={12} /> : <Download size={12} />} Build STEP / STL
+        </Button>
+      )}
+    </InspectorSection>
   );
 }

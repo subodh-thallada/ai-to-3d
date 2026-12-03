@@ -49,7 +49,7 @@ const TABS: TabDef[] = [
   { id: "review", label: "Review", icon: ClipboardCheck, stage: "review", has: (p) => !!p.review },
 ];
 
-const FULL_BLEED: TabId[] = ["cad", "electronics", "assembly"];
+const FULL_BLEED: TabId[] = ["overview", "cad", "electronics", "assembly"];
 const RAIL_KEY = "protoforge.rail.collapsed";
 
 function readRail(): boolean {
@@ -106,7 +106,7 @@ function RefineForm({ project, onStarted }: { project: Project; onStarted: () =>
         className="h-8 min-w-0 flex-1 rounded-md border border-line-strong bg-panel-2 px-2.5 text-[12.5px] text-ink placeholder:text-ink-faint outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/15 disabled:opacity-55"
       />
       <Button type="submit" variant="primary" className="h-8" disabled={!text.trim() || busy || running} title="Re-run the pipeline with this change">
-        {busy ? <Spinner size={13} className="text-[#1a0d02]" /> : <Send size={13} />}
+        {busy ? <Spinner size={13} className="text-white" /> : <Send size={13} />}
         Refine
       </Button>
       {error && (
@@ -160,10 +160,29 @@ function Header({ project, live, onRefineStarted }: { project: Project; live: { 
   );
 }
 
-function TabBar({ project, active, onChange }: { project: Project; active: TabId; onChange: (t: TabId) => void }) {
+function TabBar({ project, active, onChange, onPipeline }: { project: Project; active: TabId; onChange: (t: TabId) => void; onPipeline: () => void }) {
   const finished = project.status === "done" || project.status === "error";
+  const done = project.agents.filter((a) => a.status === "done" || a.status === "skipped").length;
+  const running = project.agents.some((a) => a.status === "running");
   return (
-    <div role="tablist" aria-label="Project views" className="flex h-9 shrink-0 items-stretch gap-0.5 overflow-x-auto border-b border-line bg-panel px-2">
+    <div className="flex shrink-0 items-stretch border-b border-line bg-panel">
+      {/* phones have no rail: the pipeline opens as a drawer from here */}
+      <button
+        type="button"
+        onClick={onPipeline}
+        className="inline-flex shrink-0 items-center gap-1.5 border-r border-line px-3 text-[12px] text-ink-dim outline-none hover:text-ink focus-visible:bg-panel-2 md:hidden"
+        aria-label="Show pipeline"
+      >
+        {running ? <Spinner size={12} /> : <AgentStatusIcon status={project.status === "error" ? "error" : "done"} size={12} />}
+        <span className="tabular-nums">
+          {done}/{project.agents.length}
+        </span>
+      </button>
+    <div
+      role="tablist"
+      aria-label="Project views"
+      className="flex h-9 min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto px-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_85%,transparent)] md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+    >
       {TABS.map((t) => {
         const has = t.has(project);
         const st = stageStatus(project.agents, t.stage);
@@ -193,6 +212,7 @@ function TabBar({ project, active, onChange }: { project: Project; active: TabId
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -270,7 +290,7 @@ function LoadingPage() {
         <Skeleton className="ml-auto hidden h-8 w-[360px] md:block" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="hidden w-[300px] space-y-2 border-r border-line p-3 lg:block">
+        <div className="hidden w-[224px] space-y-2 border-r border-line p-3 lg:block">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="h-9" />
           ))}
@@ -446,14 +466,14 @@ export default function ProjectPage() {
       <div className="relative flex min-h-0 flex-1">
         {narrow && drawerOpen && (
           <>
-            <div className="w-10 shrink-0 border-r border-line bg-panel" aria-hidden />
+            <div className="hidden w-10 shrink-0 border-r border-line bg-panel md:block" aria-hidden />
             <div className="absolute inset-0 z-20 bg-black/50" onClick={() => setDrawerOpen(false)} aria-hidden />
           </>
         )}
         <aside
           className={cn(
             "flex shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200",
-            railCollapsed ? "w-10" : narrow ? "absolute inset-y-0 left-0 z-30 w-[min(320px,88vw)] shadow-[8px_0_24px_rgba(0,0,0,0.45)]" : "w-[300px]",
+            railCollapsed ? (narrow ? "hidden w-10 md:flex" : "w-10") : narrow ? "absolute inset-y-0 left-0 z-30 w-[min(300px,88vw)] shadow-[8px_0_24px_rgba(0,0,0,0.45)]" : "w-[224px]",
           )}
           aria-label="Agent pipeline"
         >
@@ -491,7 +511,7 @@ export default function ProjectPage() {
           )}
         </aside>
         <section className="flex min-w-0 flex-1 flex-col">
-          <TabBar project={project} active={tab} onChange={setTab} />
+          <TabBar project={project} active={tab} onChange={setTab} onPipeline={toggleRail} />
           <div role="tabpanel" className={cn("relative min-h-0 flex-1", fullBleed ? "overflow-hidden" : "overflow-y-auto")}>
             {fullBleed ? (
               <div className="absolute inset-0">

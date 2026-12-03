@@ -50,8 +50,8 @@ const AgentRow = memo(function AgentRow({
   onSelect: (id: string | null) => void;
 }) {
   const a = node.agent;
-  const [open, setOpen] = useState(true);
-  const [expanded, setExpanded] = useState(false);
+  // finished groups start folded so the rail reads as a checklist
+  const [open, setOpen] = useState(a.status !== "done");
   const dur = a.startedAt ? elapsedMs(a.startedAt, a.status === "running" ? undefined : a.endedAt, now) : undefined;
   const tokens = (a.tokensIn ?? 0) + (a.tokensOut ?? 0);
   const isSel = selected === a.id;
@@ -62,15 +62,15 @@ const AgentRow = memo(function AgentRow({
     <li>
       <div
         className={cn(
-          "group relative flex cursor-pointer items-start gap-2 rounded-md py-1.5 pr-2 transition-colors",
-          isSel ? "bg-accent/10" : "hover:bg-panel-2",
+          "group relative flex cursor-pointer items-start gap-2 rounded-md py-[5px] pr-2 transition-colors",
+          isSel ? "bg-panel-3" : "hover:bg-panel-2",
         )}
         style={{ paddingLeft: 6 + depth * 14 }}
         onClick={() => onSelect(isSel ? null : a.id)}
         role="button"
         tabIndex={0}
         aria-pressed={isSel}
-        title={a.role}
+        title={isSel ? undefined : detail || a.role}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -109,29 +109,19 @@ const AgentRow = memo(function AgentRow({
               {dur !== undefined ? fmtDuration(dur) : ""}
             </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-ink-faint">
-            {a.model && <span className="truncate">{shortModel(a.model)}</span>}
-            {tokens > 0 && (
-              <span className="shrink-0" title={`${a.tokensIn ?? 0} in · ${a.tokensOut ?? 0} out`}>
-                {fmtTokens(a.tokensIn)}↓ {fmtTokens(a.tokensOut)}↑
-              </span>
-            )}
-          </div>
-          {detail && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setExpanded((x) => !x);
-              }}
-              className={cn(
-                "mt-0.5 block w-full rounded text-left text-[11.5px] leading-snug outline-none focus-visible:ring-1 focus-visible:ring-accent",
-                a.error ? "text-bad" : "text-ink-dim",
-                expanded ? "" : "line-clamp-2",
+          {/* Details only for the selected agent, a running agent's current step, or an error */}
+          {isSel && (a.model || tokens > 0) && (
+            <div className="mt-0.5 flex items-center gap-2 font-mono text-[10px] text-ink-faint">
+              {a.model && <span className="truncate">{shortModel(a.model)}</span>}
+              {tokens > 0 && (
+                <span className="shrink-0" title={`${a.tokensIn ?? 0} in · ${a.tokensOut ?? 0} out`}>
+                  {fmtTokens(a.tokensIn)}↓ {fmtTokens(a.tokensOut)}↑
+                </span>
               )}
-            >
-              {detail}
-            </button>
+            </div>
+          )}
+          {detail && (isSel || a.error || a.status === "running") && (
+            <p className={cn("mt-0.5 text-[11.5px] leading-snug", a.error ? "text-bad" : "text-ink-dim", !isSel && "line-clamp-1")}>{detail}</p>
           )}
         </div>
       </div>
@@ -152,7 +142,21 @@ const LEVEL_CLS: Record<LogEvent["level"], string> = {
   error: "text-bad",
 };
 
-function LogFeed({ logs, agents, filter, onClearFilter }: { logs: LogEvent[]; agents: AgentRun[]; filter: string | null; onClearFilter: () => void }) {
+function LogFeed({
+  logs,
+  agents,
+  filter,
+  onClearFilter,
+  open,
+  onToggle,
+}: {
+  logs: LogEvent[];
+  agents: AgentRun[];
+  filter: string | null;
+  onClearFilter: () => void;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const [stick, setStick] = useState(true);
   const names = useMemo(() => new Map(agents.map((a) => [a.id, a.name])), [agents]);
@@ -176,9 +180,17 @@ function LogFeed({ logs, agents, filter, onClearFilter }: { logs: LogEvent[]; ag
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-y border-line px-3">
-        <span className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">Log</span>
+    <div className={cn("flex min-h-0 flex-col border-t border-line", open && "flex-1")}>
+      <div className="flex h-8 shrink-0 items-center justify-between gap-2 px-3">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          className="inline-flex items-center gap-1 rounded text-[12px] font-medium text-ink-dim outline-none hover:text-ink focus-visible:ring-1 focus-visible:ring-accent"
+        >
+          {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          Log
+        </button>
         <div className="flex min-w-0 items-center gap-2">
           {filter && (
             <button
@@ -194,7 +206,8 @@ function LogFeed({ logs, agents, filter, onClearFilter }: { logs: LogEvent[]; ag
           <span className="font-mono text-[10px] text-ink-faint">{visible.length}</span>
         </div>
       </div>
-      <div className="relative min-h-0 flex-1">
+      {open && (
+      <div className="relative min-h-0 flex-1 border-t border-line">
         <div ref={scroller} onScroll={onScroll} className="absolute inset-0 overflow-y-auto px-3 py-2 font-mono text-[10.5px] leading-[1.55]" aria-live="polite">
           {visible.length === 0 ? (
             <div className="py-6 text-center font-sans text-[11.5px] text-ink-faint">{filter ? "No log lines for this agent yet." : "Waiting for agent output…"}</div>
@@ -222,6 +235,7 @@ function LogFeed({ logs, agents, filter, onClearFilter }: { logs: LogEvent[]; ag
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -238,24 +252,24 @@ export function PipelinePanel({ project, logs }: { project: Project | null; logs
   }, [agents, selected]);
 
   const done = agents.filter((a) => a.status === "done" || a.status === "skipped").length;
-  const totalTokens = agents.reduce((s, a) => s + (a.tokensIn ?? 0) + (a.tokensOut ?? 0), 0);
+  const active = project?.status === "running" || project?.status === "queued";
+  const [logOpen, setLogOpen] = useState(active);
   const pct = agents.length ? Math.round((done / agents.length) * 100) : 0;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 px-3 pt-3 pb-2">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-ink-faint uppercase">Agents</span>
-          <span className="font-mono text-[10.5px] text-ink-faint">
+          <span className="text-[12px] font-medium text-ink-dim">Agents</span>
+          <span className="text-[11.5px] text-ink-faint tabular-nums">
             {done}/{agents.length}
-            {totalTokens > 0 && <span> · {fmtTokens(totalTokens)} tok</span>}
           </span>
         </div>
         <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-panel-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className={cn("h-full rounded-full transition-[width] duration-500", project?.status === "error" ? "bg-bad" : "bg-accent")} style={{ width: `${pct}%` }} />
         </div>
       </div>
-      <div className="max-h-[58%] min-h-[80px] shrink-0 overflow-y-auto px-1.5 pb-2">
+      <div className={cn("min-h-[80px] overflow-y-auto px-1.5 pb-2", logOpen ? "max-h-[58%] shrink-0" : "flex-1")}>
         {tree.length === 0 ? (
           <div className="space-y-2 px-2 py-2">
             {[0, 1, 2, 3].map((i) => (
@@ -270,7 +284,7 @@ export function PipelinePanel({ project, logs }: { project: Project | null; logs
           </ul>
         )}
       </div>
-      <LogFeed logs={logs} agents={agents} filter={selected} onClearFilter={() => setSelected(null)} />
+      <LogFeed logs={logs} agents={agents} filter={selected} onClearFilter={() => setSelected(null)} open={logOpen} onToggle={() => setLogOpen((o) => !o)} />
     </div>
   );
 }

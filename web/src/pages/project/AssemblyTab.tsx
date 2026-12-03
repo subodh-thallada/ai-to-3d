@@ -77,7 +77,7 @@ export function AssemblyTab({ steps: rawSteps, cad }: { steps: AssemblyStep[]; c
                   <span
                     className={cn(
                       "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px]",
-                      active ? "border-accent bg-accent text-[#1a0d02]" : i < index ? "border-ok/50 text-ok" : "border-line-strong text-ink-dim",
+                      active ? "border-accent bg-accent text-white" : i < index ? "border-ok/50 text-ok" : "border-line-strong text-ink-dim",
                     )}
                   >
                     {s.step ?? i + 1}

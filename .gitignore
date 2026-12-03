@@ -12,3 +12,8 @@ coverage/
 .env*
 server/data/
 !.env.example
+
+# Impeccable runtime state and review captures
+web/.impeccable/questions/
+web/.impeccable/review/
+web/vite.verify.config.ts

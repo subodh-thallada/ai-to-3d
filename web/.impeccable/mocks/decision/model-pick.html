@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HaloBeat One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sweep:#e9e8e4;--surface:#fbfbf9;--ink:#202124;--mid:#8a8c91;--line:#e1e0db;--tan:#ff5a1f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{background:var(--surface);color:var(--ink);font:500 14px/1.3 Manrope,sans-serif;font-variant-numeric:tabular-nums;position:relative}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{height:56px;display:flex;align-items:center;gap:36px;padding:0 40px}
+.wm{font-weight:800;font-size:18px;letter-spacing:-.03em}
+nav{display:flex;gap:4px}nav a{color:var(--mid);text-decoration:none;font-weight:600;padding:7px 12px;border-radius:8px}nav a.on{color:var(--ink);background:#efeeea}
+.av{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:11px;font-weight:700}
+.bar{height:48px;display:flex;align-items:center;padding:0 40px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:2px;height:100%}
+.tabs button{padding:0 14px;color:var(--mid);font-weight:600;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.chip{margin-left:auto;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:15px;font-size:13px;font-weight:600;background:#fff}
+.stage{position:absolute;left:0;top:104px;width:1440px;height:620px;background:var(--sweep);overflow:hidden}
+.stage>svg{position:absolute;inset:0}
+.name{position:absolute;left:40px;top:36px}
+.name h1{font-size:44px;font-weight:700;letter-spacing:-.035em;line-height:1}
+.name p{margin-top:10px;font-size:16px;color:#6b6d72}
+.st{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12px;font-weight:700;color:var(--ink)}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.tool{position:absolute;right:40px;top:32px;display:flex;align-items:center;height:40px;padding:4px;gap:4px;background:var(--surface);border:1px solid #d9d8d3;border-radius:10px;box-shadow:0 1px 2px rgba(32,33,36,.06),0 6px 16px rgba(32,33,36,.06)}
+.tool button{height:30px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:600;color:#55575c;display:flex;align-items:center;gap:6px}
+.tool button.on{background:var(--ink);color:var(--surface)}
+.tool hr{width:1px;height:20px;border:0;background:var(--line);margin:0 2px}
+.sw{width:28px;height:16px;border-radius:8px;background:var(--ink);position:relative}.sw::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.live{display:flex;align-items:center;gap:6px;padding:0 10px 0 8px;font-size:12px;font-weight:700;color:var(--ink)}.live i{width:7px;height:7px;border-radius:50%;background:var(--tan);box-shadow:0 0 0 3px rgba(255,90,31,.18)}
+.zoom{position:absolute;right:40px;bottom:28px;display:flex;align-items:center;height:34px;background:var(--surface);border:1px solid #d9d8d3;border-radius:9px;font-size:12px;font-weight:600}
+.zoom button{width:34px;height:100%;font-size:16px;color:#55575c}.zoom span{width:52px;text-align:center;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:32px}
+.cap{position:absolute;left:0;top:724px;width:1440px;height:56px;display:flex;align-items:center;padding:0 40px;border-bottom:1px solid var(--line)}
+.cap b{font-size:20px;font-weight:700;letter-spacing:-.02em}.cap em{font-style:normal;color:var(--mid);margin:0 22px 0 6px;font-size:14px}
+.cap .dot{width:3px;height:3px;border-radius:50%;background:#c4c5c8;margin-right:22px}
+.cap .r{margin-left:auto;color:var(--mid);font-size:13px;display:flex;align-items:center;gap:8px}
+.act{position:absolute;left:40px;right:40px;top:808px;height:52px;display:flex;align-items:center;gap:12px}
+.ask{flex:1;height:52px;display:flex;align-items:center;gap:10px;padding:0 6px 0 18px;border:1px solid #d9d8d3;border-radius:12px;background:#fff}
+.ask input{flex:1;border:0;outline:0;font:500 15px Manrope,sans-serif;color:var(--ink);background:none}.ask input::placeholder{color:var(--mid)}
+.ask button{height:40px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--surface);font-weight:700}
+.pri{height:52px;padding:0 20px;border-radius:12px;background:var(--tan);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
+.pri small{font-weight:600;font-size:12px;opacity:.85}
+.grp{display:flex;height:52px;border:1px solid #d9d8d3;border-radius:12px;background:#fff;overflow:hidden}
+.grp button{padding:0 16px;font-weight:700;display:flex;align-items:center;gap:6px}.grp button+button{border-left:1px solid var(--line)}.grp small{color:var(--mid);font-weight:600;font-size:12px}
+.sec{height:52px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);font-weight:700;display:flex;align-items:center;gap:10px}.sec small{font-weight:600;color:var(--mid)}
+</style></head>
+<body>
+<header>
+  <div class="wm">Protoforge</div>
+  <nav><a href="#">Studio</a><a href="#" class="on">Projects</a><a href="#">Library</a></nav>
+  <div class="av">ST</div>
+</header>
+<div class="bar">
+  <div class="tabs"><button class="on">Overview</button><button>3D CAD</button><button>Electronics</button><button>Firmware</button><button>BOM</button><button>Assembly</button><button>Review</button></div>
+  <div class="chip"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#202124"/><path d="M5.2 9.2l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.7"/></svg>10/10 agents done</div>
+</div>
+<section class="stage">
+  <svg width="1440" height="620" viewBox="0 0 1440 620">
+  <defs>
+    <linearGradient id="cy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d8d3"/><stop offset=".42" stop-color="#e4e3df"/><stop offset=".72" stop-color="#ebeae6"/><stop offset="1" stop-color="#f2f1ed"/></linearGradient>
+    <radialGradient id="key" cx="360" cy="-40" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pool" cx="600" cy="560" r="520" gradientTransform="matrix(1 0 0 .26 0 414)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx="620" cy="300" r="900" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#202124" stop-opacity="0"/><stop offset="1" stop-color="#202124" stop-opacity=".09"/></radialGradient>
+  </defs>
+  <rect width="1440" height="620" fill="url(#cy)"/><rect width="1440" height="620" fill="url(#key)"/><rect width="1440" height="620" fill="url(#pool)"/><rect width="1440" height="620" fill="url(#vig)"/>
+<defs><linearGradient id="bw" gradientUnits="userSpaceOnUse" x1="356.4" x2="792.7" y1="0" y2="0"><stop offset="0.000" stop-color="#4a4c51"/><stop offset="0.000" stop-color="#4f5256"/><stop offset="0.001" stop-color="#54575b"/><stop offset="0.003" stop-color="#595b60"/><stop offset="0.004" stop-color="#5d6065"/><stop offset="0.007" stop-color="#616469"/><stop offset="0.010" stop-color="#65686d"/><stop offset="0.013" stop-color="#686b70"/><stop offset="0.017" stop-color="#6b6e73"/><stop offset="0.022" stop-color="#6e7176"/><stop offset="0.458" stop-color="#6e7176"/><stop offset="0.463" stop-color="#707378"/><stop offset="0.468" stop-color="#71747a"/><stop offset="0.474" stop-color="#72767b"/><stop offset="0.479" stop-color="#73767c"/><stop offset="0.485" stop-color="#73767c"/><stop offset="0.491" stop-color="#73767c"/><stop offset="0.498" stop-color="#72757b"/><stop offset="0.504" stop-color="#71747a"/><stop offset="0.510" stop-color="#707278"/><stop offset="0.517" stop-color="#6d7076"/><stop offset="0.523" stop-color="#6b6e73"/><stop offset="0.529" stop-color="#686b70"/><stop offset="0.536" stop-color="#65676d"/><stop offset="0.541" stop-color="#616369"/><stop offset="0.547" stop-color="#5d5f64"/><stop offset="0.553" stop-color="#585b60"/><stop offset="0.558" stop-color="#54565b"/><stop offset="0.562" stop-color="#4f5156"/><stop offset="0.978" stop-color="#4f5156"/><stop offset="0.983" stop-color="#4a4c50"/><stop offset="0.987" stop-color="#45474b"/><stop offset="0.990" stop-color="#3f4145"/><stop offset="0.993" stop-color="#3a3b40"/><stop offset="0.996" stop-color="#34363a"/><stop offset="0.997" stop-color="#34363a"/><stop offset="0.999" stop-color="#34363a"/><stop offset="1.000" stop-color="#34363a"/><stop offset="1.000" stop-color="#34363a"/></linearGradient><linearGradient id="bk" gradientUnits="userSpaceOnUse" x1="523.2" x2="625.9" y1="0" y2="0"><stop offset="0.000" stop-color="#999ca0"/><stop offset="0.002" stop-color="#9ea1a5"/><stop offset="0.008" stop-color="#a3a6aa"/><stop offset="0.017" stop-color="#a8abae"/><stop offset="0.030" stop-color="#adafb3"/><stop offset="0.047" stop-color="#b1b3b7"/><stop offset="0.067" stop-color="#b4b7ba"/><stop offset="0.090" stop-color="#b8babe"/><stop offset="0.117" stop-color="#bbbdc1"/><stop offset="0.146" stop-color="#bdc0c3"/><stop offset="0.179" stop-color="#c0c2c5"/><stop offset="0.213" stop-color="#c1c4c7"/><stop offset="0.250" stop-color="#c2c5c8"/><stop offset="0.289" stop-color="#c3c5c9"/><stop offset="0.329" stop-color="#c3c6c9"/><stop offset="0.371" stop-color="#c3c5c8"/><stop offset="0.413" stop-color="#c2c5c8"/><stop offset="0.456" stop-color="#c1c3c7"/><stop offset="0.500" stop-color="#bfc2c5"/><stop offset="0.544" stop-color="#bdc0c3"/><stop offset="0.587" stop-color="#bbbdc0"/><stop offset="0.629" stop-color="#b8babd"/><stop offset="0.671" stop-color="#b4b6ba"/><stop offset="0.711" stop-color="#b0b3b6"/><stop offset="0.750" stop-color="#acafb2"/><stop offset="0.787" stop-color="#a8aaae"/><stop offset="0.821" stop-color="#a3a5a9"/><stop offset="0.854" stop-color="#9ea0a5"/><stop offset="0.883" stop-color="#999b9f"/><stop offset="0.910" stop-color="#93969a"/><stop offset="0.933" stop-color="#8e9095"/><stop offset="0.953" stop-color="#888b90"/><stop offset="0.970" stop-color="#83868a"/><stop offset="0.983" stop-color="#83868a"/><stop offset="0.992" stop-color="#83868a"/><stop offset="0.998" stop-color="#83868a"/><stop offset="1.000" stop-color="#83868a"/></linearGradient><pattern id="bh" patternUnits="userSpaceOnUse" x="16" y="17" width="3.4" height="5.889"><g fill="#6d7176"><circle cx="1.7" cy="1.47" r="1.05"/><circle cx="0" cy="4.42" r="1.05"/><circle cx="3.4" cy="4.42" r="1.05"/></g><g fill="#0d0e10"><circle cx="1.58" cy="1.32" r=".92"/><circle cx="-.12" cy="4.27" r=".92"/><circle cx="3.28" cy="4.27" r=".92"/></g></pattern><filter id="bb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="bc" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="bg" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+<g transform="matrix(2.2690 1.3100 -2.2690 1.3100 570.0000 326.0000)"><rect x="-2" y="-14" width="120" height="112" rx="22" fill="#000" opacity=".22" filter="url(#bb)"/><rect x="3" y="3" width="98" height="94" rx="12" fill="#000" opacity=".55" filter="url(#bc)"/></g>
+<g fill="#1a1b1d" stroke="none" stroke-width="1"><path d="M378.3 445.2 L378.3 457 A19.3 11.1 0 0 0 397.6 468.1 A19.3 11.1 0 0 0 416.8 457 L416.8 445.2 A19.3 11.1 0 0 1 397.6 456.3 A19.3 11.1 0 0 1 378.3 445.2 Z"/><path d="M559.8 550 L559.8 561.8 A19.3 11.1 0 0 0 579.1 572.9 A19.3 11.1 0 0 0 598.3 561.8 L598.3 550 A19.3 11.1 0 0 1 579.1 561.1 A19.3 11.1 0 0 1 559.8 550 Z"/><path d="M732.3 450.4 L732.3 462.2 A19.3 11.1 0 0 0 751.5 473.4 A19.3 11.1 0 0 0 770.8 462.2 L770.8 450.4 A19.3 11.1 0 0 1 751.5 461.6 A19.3 11.1 0 0 1 732.3 450.4 Z"/></g>
+<path d="M356.4 205.5 A32.1 18.5 0 0 0 365.8 218.6 L556.4 328.6 A32.1 18.5 0 0 0 601.8 328.6 L783.3 223.8 A32.1 18.5 0 0 0 792.7 210.7 L792.7 451.8 A32.1 18.5 0 0 1 783.3 464.9 L601.8 569.7 A32.1 18.5 0 0 1 556.4 569.7 L365.8 459.6 A32.1 18.5 0 0 1 356.4 446.5 Z" fill="url(#bw)"/>
+<g transform="matrix(2.2690 1.3100 0.0000 2.6200 343.1013 205.4800)"><rect x="15" y="16" width="74" height="62" rx="5" fill="#63666a" stroke="#48494d" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="15" y="16" width="74" height="62" rx="5" fill="url(#bh)"/><text x="52" y="87.5" text-anchor="middle" font-family="Archivo,Manrope,sans-serif" font-weight="700" font-size="3.6" letter-spacing="1.1" fill="#a7abb1">HALOBEAT</text></g>
+<g transform="matrix(2.2690 -1.3100 0.0000 2.6200 579.0759 341.7200)"><circle cx="34" cy="83" r="2.6" fill="#64666a" stroke="#2f3134" vector-effect="non-scaling-stroke"/><rect x="43.5" y="79.8" width="13" height="6.4" rx="3.2" fill="#3b3d40" vector-effect="non-scaling-stroke" stroke="#2b2d2f" stroke-width=".8"/><rect x="45.5" y="81.4" width="9" height="3.2" rx="1.6" fill="#121315"/><rect x="47.4" y="82.6" width="5.2" height=".8" rx=".4" fill="#8a8c90"/><circle cx="64" cy="83" r=".9" fill="#0d0e10"/></g>
+<path d="M356.4 229.1 A32.1 18.5 0 0 0 365.8 242.2 L556.4 352.2 A32.1 18.5 0 0 0 601.8 352.2 L783.3 247.4 A32.1 18.5 0 0 0 792.7 234.3" fill="none" stroke="#0b0c0e" stroke-width="1" opacity=".55"/>
+<g transform="matrix(2.2690 1.3100 -2.2690 1.3100 570.0000 74.4800)"><rect width="104" height="100" rx="10" fill="#888b92" stroke="none" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="1.6" y="1.6" width="100.8" height="96.8" rx="8.4" fill="none" stroke="#fff" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+<circle cx="52" cy="50" r="28" fill="#1c1d20" stroke="#5f6166" vector-effect="non-scaling-stroke"/><circle cx="52" cy="50" r="20" fill="#94979d" stroke="#66686e" vector-effect="non-scaling-stroke"/>
+<g fill="#fff2dc" filter="url(#bg)" opacity=".9"><circle cx="76" cy="50" r="1.7"/><circle cx="72.8" cy="62" r="1.7"/><circle cx="64" cy="70.8" r="1.7"/><circle cx="52" cy="74" r="1.7"/><circle cx="40" cy="70.8" r="1.7"/><circle cx="31.2" cy="62" r="1.7"/><circle cx="28" cy="50" r="1.7"/><circle cx="31.2" cy="38" r="1.7"/><circle cx="40" cy="29.2" r="1.7"/><circle cx="52" cy="26" r="1.7"/><circle cx="64" cy="29.2" r="1.7"/><circle cx="72.8" cy="38" r="1.7"/></g>
+<g fill="#fff7ea" stroke="none" stroke-width=".8" vector-effect="non-scaling-stroke"><circle cx="76" cy="50" r="1.7"/><circle cx="72.8" cy="62" r="1.7"/><circle cx="64" cy="70.8" r="1.7"/><circle cx="52" cy="74" r="1.7"/><circle cx="40" cy="70.8" r="1.7"/><circle cx="31.2" cy="62" r="1.7"/><circle cx="28" cy="50" r="1.7"/><circle cx="31.2" cy="38" r="1.7"/><circle cx="40" cy="29.2" r="1.7"/><circle cx="52" cy="26" r="1.7"/><circle cx="64" cy="29.2" r="1.7"/><circle cx="72.8" cy="38" r="1.7"/></g></g>
+<path d="M523.2 179.3 L523.2 208.1 A51.3 29.6 0 0 0 574.5 237.7 A51.3 29.6 0 0 0 625.9 208.1 L625.9 179.3 A51.3 29.6 0 0 1 574.5 208.9 A51.3 29.6 0 0 1 523.2 179.3 Z" fill="url(#bk)" stroke="none" stroke-width="1"/>
+<g stroke="#000" stroke-opacity=".28" stroke-width="1"><line x1="523.4779211478623" y1="207.5304239557335" x2="523.4779211478623" y2="186.04642395573353"/><line x1="524.9460806525086" y1="212.1038924633218" x2="524.9460806525086" y2="190.61989246332186"/><line x1="527.6353571356569" y1="216.48845351691182" x2="527.6353571356569" y2="195.00445351691187"/><line x1="531.479531685095" y1="220.57614467184032" x2="531.479531685095" y2="199.09214467184034"/><line x1="536.3839479653321" y1="224.26631340560374" x2="536.3839479653321" y2="202.7823134056038"/><line x1="542.227842970724" y1="227.468095517009" x2="542.227842970724" y2="205.98409551700902"/><line x1="548.8673206114628" y1="230.1026525043677" x2="548.8673206114628" y2="208.61865250436773"/><line x1="556.1388949128701" y1="232.10511283105768" x2="556.1388949128701" y2="210.6211128310577"/><line x1="563.8635155826739" y1="233.42616927805102" x2="563.8635155826739" y2="211.94216927805107"/><line x1="571.8509768234377" y1="234.03329305128784" x2="571.8509768234377" y2="212.54929305128786"/><line x1="579.9046008305495" y1="233.9115347485427" x2="579.9046008305495" y2="212.4275347485427"/><line x1="587.8260806525086" y1="233.0638924633218" x2="587.8260806525086" y2="211.57989246332184"/><line x1="595.4203631662143" y1="231.51123796185084" x2="595.4203631662143" y2="210.02723796185086"/><line x1="602.5004519322003" y1="229.2918027509208" x2="602.5004519322003" y2="207.8078027509208"/><line x1="608.8920116675807" y1="226.46023669130795" x2="608.8920116675807" y2="204.97623669130797"/><line x1="614.4376609592997" y1="223.086262336829" x2="614.4376609592997" y2="201.60226233682903"/><line x1="619.0008475168406" y1="219.25295813367" x2="619.0008475168406" y2="197.76895813367005"/><line x1="622.4692105428086" y1="215.05471275332013" x2="622.4692105428086" y2="193.57071275332015"/><line x1="624.7573474286676" y1="210.59490093022112" x2="624.7573474286676" y2="189.11090093022113"/><line x1="625.8089166503966" y1="205.98333803272448" x2="625.8089166503966" y2="184.49933803272452"/></g>
+<g transform="matrix(2.2690 1.3100 -2.2690 1.3100 570.0000 45.6600)"><circle cx="52" cy="50" r="16" fill="#cbced0" stroke="none" vector-effect="non-scaling-stroke"/><circle cx="52" cy="50" r="14" fill="#d8dbdd" stroke="#000" stroke-opacity=".18" vector-effect="non-scaling-stroke"/><line x1="53.7" y1="54.7" x2="55.8" y2="60.3" stroke="#2a2c30" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>
+<path d="M356.4 208.1 A32.1 18.5 0 0 0 365.8 221.2 L556.4 331.2 A32.1 18.5 0 0 0 601.8 331.2 L783.3 226.4 A32.1 18.5 0 0 0 792.7 213.3" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+  </svg>
+  <div class="name"><h1>HaloBeat One</h1><p>Turn the sound up. Watch it glow.</p><span class="st"><i></i>Complete</span></div>
+  <div class="tool">
+    <span class="live"><i></i>Live</span><hr>
+    <button class="on">ISO</button><button>Front</button><button>Side</button><button>Top</button><hr>
+    <button><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="5" height="5"/><rect x="8" y="8" width="5" height="5"/><path d="M6 6l2 2"/></svg>Exploded</button>
+    <button><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="12" height="12" rx="2"/><path d="M1 13L13 1"/></svg>Section</button><hr>
+    <button>B-rep <span class="sw"></span></button>
+  </div>
+  <div class="zoom"><button>−</button><span>100%</span><button>+</button></div>
+</section>
+<div class="cap">
+  <b>179</b><em>parts</em><span class="dot"></span><b>$345.33</b><em>BOM</em><span class="dot"></span><b>834 g</b><em>mass</em><span class="dot"></span><b>66/100</b><em>review</em>
+  <span class="r">179/179 solids <span class="dot" style="margin:0"></span> Boat 24 s <span class="dot" style="margin:0"></span> 23 files</span>
+</div>
+<div class="act">
+  <label class="ask"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8c91" stroke-width="1.5"><path d="M2 14l1-4 8-8 3 3-8 8z"/></svg><input placeholder="Describe a change…"><button>Refine</button></label>
+  <button class="pri"><svg width="14" height="15" viewBox="0 0 14 15" fill="none" stroke="#fff" stroke-width="1.8"><path d="M7 1v9M3 6.5L7 10.5 11 6.5M1.5 14h11"/></svg>Download STEP <small>7.5 MB</small></button>
+  <div class="grp"><button>STL <small>1.1 MB</small></button><button>GLB <small>1.4 MB</small></button><button>Report <small>70 KB</small></button></div>
+  <button class="sec">List on Creem <small>$19.00</small></button>
+</div>
+</body></html>

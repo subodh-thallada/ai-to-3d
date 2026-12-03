@@ -12,6 +12,8 @@
 import * as THREE from "three";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows, Environment, Grid, Lightformer, OrbitControls } from "@react-three/drei";
+import { EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Component, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -56,6 +58,8 @@ export interface CadViewerProps {
   onBounds?: (size: Vec3) => void;
   /** Floor grid + contact shadow (default true). */
   showFloor?: boolean;
+  /** Studio post-processing: ambient occlusion, SMAA and neutral tone mapping (default true). */
+  studio?: boolean;
 }
 
 export const JOINT_COLORS: Record<JointType, string> = {
@@ -170,7 +174,8 @@ const PartNode = memo(function PartNode({ part, mode, offset, explode, showEdges
       m.receiveShadow = true;
     });
     let ls: THREE.LineSegments | null = null;
-    if (showEdges) {
+    // perforated panels (many cuts) read as noise when every hole is outlined
+    if (showEdges && (part.cuts?.length ?? 0) <= 8) {
       const geo = partEdges(geomKey, g);
       if (geo) {
         ls = new THREE.LineSegments(geo, faint ? EDGE_FAINT : EDGE_MATERIAL);
@@ -221,7 +226,7 @@ const PartNode = memo(function PartNode({ part, mode, offset, explode, showEdges
 
 function SelectionBox({ target }: { target: () => THREE.Object3D | undefined }) {
   const helper = useMemo(() => {
-    const h = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color("#ff7a1a"));
+    const h = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color("#5b8cff"));
     const m = h.material as THREE.LineBasicMaterial;
     m.depthTest = false;
     m.transparent = true;
@@ -426,7 +431,7 @@ function Scene(props: CadViewerProps) {
     const fov = (cam.fov ?? 35) * DEG;
     const aspect = cam.aspect || 1;
     const hFov = 2 * Math.atan(Math.tan(fov / 2) * aspect);
-    const dist = (radius / Math.sin(Math.min(fov, hFov) / 2)) * 1.05;
+    const dist = (radius / Math.sin(Math.min(fov, hFov) / 2)) * 1.3;
     const dir = new THREE.Vector3(0.85, 0.62, 1.15).normalize();
     cam.position.copy(center).addScaledVector(dir, dist);
     cam.near = Math.max(0.01, dist / 800);
@@ -569,17 +574,20 @@ function Scene(props: CadViewerProps) {
 
   return (
     <>
-      <ambientLight intensity={0.18} />
-      <hemisphereLight args={["#dfe6f5", "#1a1d24", 0.35]} />
-      <directionalLight ref={lightRef} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
-      <directionalLight position={[-frame.radius * 2, frame.radius, -frame.radius * 1.5]} intensity={0.35} color="#9fb6ff" />
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.4} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} />
-        <Lightformer form="rect" intensity={1.4} position={[-8, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[16, 3, 1]} />
-        <Lightformer form="rect" intensity={1.1} position={[8, 1.5, -2]} rotation={[0, -Math.PI / 2, 0]} scale={[16, 2, 1]} />
-        <Lightformer form="rect" intensity={0.8} position={[0, 1, -9]} rotation={[0, 0, 0]} scale={[20, 4, 1]} color="#cfe0ff" />
-        <Lightformer form="ring" intensity={1.6} position={[4, 4, 7]} scale={4} color="#fff3e6" target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.25} position={[0, -4, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#2a3040" />
+      {/* Studio rig: soft overhead key, two strip softboxes, a warm rim and a neutral bounce */}
+      <ambientLight intensity={0.2} />
+      <hemisphereLight args={["#f2f3f5", "#2a2b2e", 0.45]} />
+      <directionalLight ref={lightRef} intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
+      <directionalLight position={[-frame.radius * 2, frame.radius * 1.2, -frame.radius * 1.5]} intensity={0.45} />
+      {/* front fill from the camera side so the largest face reads as a mid-tone */}
+      <directionalLight position={[frame.center.x + frame.radius * 0.6, frame.center.y + frame.radius * 0.4, frame.center.z + frame.radius * 3]} intensity={1.2} />
+      <Environment resolution={512} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 7, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 10, 1]} />
+        <Lightformer form="rect" intensity={1.6} position={[-7, 2.5, 3]} rotation={[0, Math.PI / 2.4, 0]} scale={[3, 12, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[7, 2, -1]} rotation={[0, -Math.PI / 2.2, 0]} scale={[3, 12, 1]} />
+        <Lightformer form="rect" intensity={0.9} position={[0, 2, -9]} scale={[18, 3, 1]} />
+        <Lightformer form="rect" intensity={2.2} position={[0, 1.5, 9]} scale={[18, 6, 1]} />
+        <Lightformer form="rect" intensity={0.2} position={[0, -4, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#3a3b3f" />
       </Environment>
 
       <group ref={rootRef}>
@@ -604,9 +612,9 @@ function Scene(props: CadViewerProps) {
             sectionSize={cell * 10}
             cellThickness={0.6}
             sectionThickness={1}
-            cellColor="#1c2130"
-            sectionColor="#2c3447"
-            fadeDistance={frame.radius * 14}
+            cellColor="#393939"
+            sectionColor="#474747"
+            fadeDistance={frame.radius * 7}
             fadeStrength={1.6}
             followCamera={false}
           />
@@ -616,8 +624,8 @@ function Scene(props: CadViewerProps) {
             position={[frame.center.x, frame.floorY - frame.radius * 0.001, frame.center.z]}
             scale={frame.radius * 5}
             far={frame.radius * 1.6}
-            blur={2.4}
-            opacity={0.55}
+            blur={2.8}
+            opacity={0.7}
             resolution={512}
             color="#000000"
           />
@@ -625,8 +633,47 @@ function Scene(props: CadViewerProps) {
       ) : null}
 
       <OrbitControls makeDefault enableDamping dampingFactor={0.1} autoRotate={autoRotate} autoRotateSpeed={0.7} />
+
+      {props.studio !== false ? (
+        <EffectComposer multisampling={0} enableNormalPass={false}>
+          <N8AO halfRes aoRadius={frame.radius * 0.12} distanceFalloff={frame.radius * 0.04} intensity={1} quality="medium" color="#000000" />
+          <SMAA />
+          <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+        </EffectComposer>
+      ) : null}
     </>
   );
+}
+
+/** Graded studio backdrop: a soft pool of light behind the model falling off to graphite at the edges. */
+let backdrop: THREE.Texture | null = null;
+function studioBackdrop(): THREE.Texture | null {
+  if (backdrop || typeof document === "undefined") return backdrop;
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const g = ctx.createRadialGradient(256, 210, 10, 256, 256, 380);
+  g.addColorStop(0, "#5e5e5e");
+  g.addColorStop(0.5, "#3b3b3b");
+  g.addColorStop(1, "#1c1c1c");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  backdrop = new THREE.CanvasTexture(c);
+  backdrop.colorSpace = THREE.SRGBColorSpace;
+  return backdrop;
+}
+
+function Backdrop() {
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    const prev = scene.background;
+    scene.background = studioBackdrop() ?? new THREE.Color("#1b1c1f");
+    return () => {
+      scene.background = prev;
+    };
+  }, [scene]);
+  return null;
 }
 
 export function CadViewer(props: CadViewerProps) {
@@ -640,15 +687,16 @@ export function CadViewer(props: CadViewerProps) {
         gl={{ antialias: true }}
         camera={{ fov: 35, near: 0.5, far: 100000, position: [250, 200, 320] }}
         onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.05;
+          // with the studio composer, tone mapping runs as its final effect
+          gl.toneMapping = props.studio === false ? THREE.NeutralToneMapping : THREE.NoToneMapping;
+          gl.toneMappingExposure = 1;
         }}
         onPointerMissed={(e) => {
           if (e.type === "click") onSelect?.(null);
         }}
         style={{ position: "absolute", inset: 0 }}
       >
-        <color attach="background" args={["#0d1017"]} />
+        <Backdrop />
         <Scene {...props} />
       </Canvas>
     </div>

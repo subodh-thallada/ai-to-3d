@@ -181,7 +181,7 @@ export function canvasTexture(key: string, w: number, h: number, draw: (ctx: Can
 /* Material factory                                                                              */
 /* --------------------------------------------------------------------------------------------- */
 
-const ACCENT = new THREE.Color("#ff7a1a");
+const ACCENT = new THREE.Color("#5b8cff");
 const CYAN = new THREE.Color("#38bdf8");
 const DIM = new THREE.Color("#6b7489");
 
@@ -308,4 +308,5 @@ export const DENSITY: Partial<Record<MaterialPreset, number>> = {
 };
 
 /** Shared line material for the CAD edge overlay. */
-export const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: "#05070a", transparent: true, opacity: 0.55 });
+// mid-grey reads as an edge on both dark plastics and bright metals
+export const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: "#a3a6ad", transparent: true, opacity: 0.45 });

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HaloBeat One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a3a;--plate:#16244f;--ink:#f3f1ea;--mute:rgba(243,241,234,.62);--hair:rgba(243,241,234,.16);--grid:rgba(243,241,234,.045);--red:#e5413a;--blue:#2f6fe0;--amber:#f2a93b;--green:#2fa86a;
+--t1:#f7f5ef;--t2:#d4d0c4;--fb:#9d998c;--ft:#c9c5b8;--s1:#857f74;--s2:#5a564e;--grille:#22305e;--hole:#0a1230;--edge:#fff;--k1:#fbfaf6;--k2:#9a968b;--k3:#5f5c54;--k4:#efece4;--k5:#e0dcd2;--led:#f2a93b;--ledoff:#454b5c;--groove:#232c4d;--port:#0d1328;--portin:#465070;--foot:#060b1f;--shadow:#02061a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{position:relative;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:14px;line-height:1.25;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:0}
+.on{fill:var(--led);stroke:var(--led);stroke-width:2.4;stroke-opacity:.3}.off{fill:var(--ledoff)}
+header{height:64px;display:flex;align-items:center;gap:48px;padding:0 32px;border-bottom:1px solid var(--hair)}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+nav{display:flex;gap:28px;color:var(--mute);font-weight:500}nav .cur{color:var(--ink)}
+.avatar{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--hair);display:grid;place-items:center;font-size:12px;font-weight:600}
+.title{position:absolute;top:64px;left:32px;right:32px;height:96px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.015em}
+.sub{display:flex;align-items:center;gap:14px;margin-top:8px;color:var(--mute);font-size:16px}
+.status{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:12px;background:rgba(47,168,106,.16);color:#86dcae;font-size:13px;font-weight:600}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.refine{display:flex;gap:8px}
+.refine input{width:360px;height:40px;padding:0 14px;border:1px solid var(--hair);border-radius:4px}
+.refine input::placeholder{color:var(--mute)}
+.btn{height:40px;padding:0 18px;border-radius:4px;font-weight:600;background:var(--ink);color:var(--bg)}
+.tabs{position:absolute;top:160px;left:32px;right:32px;height:44px;display:flex;border-bottom:1px solid var(--hair)}
+.tabs button{margin-right:32px;padding:0 1px;color:var(--mute);font-weight:500;font-size:15px}
+.tabs .cur{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+main{position:absolute;top:228px;left:32px;right:32px;bottom:32px;display:grid;grid-template-columns:380px 1fr;gap:24px}
+.map{border:1px solid var(--hair);border-radius:6px;padding:18px 19px 0}
+.map h2{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600;margin-bottom:14px}
+.map svg{overflow:visible}.map h2 span{font-size:13px;font-weight:500;color:var(--mute)}
+.map text{fill:var(--ink);font-size:12.5px;font-weight:500}.map .big{font-size:14px;font-weight:700}.map .m{fill:var(--mute);font-size:11.5px}
+.right{display:grid;grid-template-rows:1fr 72px 56px;gap:16px;min-height:0}
+.viewer{position:relative;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse 55% 60% at 52% 56%,rgba(243,241,234,.07),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/48px 48px,var(--plate)}
+.spk{overflow:visible;position:absolute;left:50%;top:50%;transform:translate(-50%,-46%)}
+.seg{position:absolute;top:16px;left:16px;display:flex;border:1px solid var(--hair);border-radius:4px;overflow:hidden}
+.seg button{height:32px;padding:0 14px;font-size:13px;font-weight:500;color:var(--mute);border-left:1px solid var(--hair)}
+.seg button:first-child{border-left:0}.seg .cur{background:var(--ink);color:var(--bg)}
+.solid{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:4px;background:var(--bg);font-size:13px;color:var(--mute)}
+.solid b{color:var(--ink);font-weight:700}
+.dims{position:absolute;left:16px;bottom:16px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.axis{position:absolute;right:14px;bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr) 268px;align-items:center;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.stat{padding:0 20px;border-left:1px solid var(--hair)}.stat:first-child{padding-left:0;border-left:0}
+.stat b{display:block;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.sell{margin-left:20px;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:4px;background:var(--red);font-weight:700;font-size:15px}
+.sell span{font-variant-numeric:tabular-nums}
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dl button{display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid var(--hair);border-radius:4px;text-align:left}
+.dl i{flex:none;width:10px;height:10px;border-radius:2px}
+.dl strong{display:block;font-weight:600}.dl small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dl svg{margin-left:auto;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="26" height="16" viewBox="0 0 26 16"><rect x="1.5" y="1.5" width="23" height="13" rx="6.5" fill="none" stroke="#f3f1ea" stroke-width="3"/><path d="M7 8h12" stroke="#e5413a" stroke-width="3"/></svg>Protoforge</div>
+  <nav><a>Studio</a><a class="cur">Projects</a><a>Library</a></nav>
+  <div class="avatar">ST</div>
+</header>
+<section class="title">
+  <div><h1>HaloBeat One</h1><div class="sub">Turn the sound up. Watch it glow.<span class="status"><i></i>Complete</span></div></div>
+  <form class="refine"><input placeholder="Describe a change…"><button class="btn" type="button">Refine</button></form>
+</section>
+<div class="tabs"><button class="cur">Overview</button><button>3D CAD</button><button>Electronics</button><button>Firmware</button><button>BOM</button><button>Assembly</button><button>Review</button></div>
+<main>
+<section class="map">
+  <h2>Pipeline<span>14 stations · all done</span></h2>
+  <svg width="340" height="560" viewBox="0 0 340 560" fill="none" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(8 0)">
+    <path d="M92 36V292L200 400" stroke="#f3f1ea" stroke-width="7"/><path d="M92 36V292L200 400" stroke="#0f1a3a" stroke-width="3"/>
+    <g stroke-width="5"><path d="M156 36V88H332V290.6L211.3 411.3" stroke="#e5413a"/><path d="M148 36V116H324V287.3L205.65 405.65" stroke="#2f6fe0"/><path d="M140 36V144H316V284L200 400" stroke="#f2a93b"/><path d="M132 36V172H308V280.7L194.35 394.35" stroke="#2fa86a"/><path d="M124 36V200H300V277.4L188.7 388.7" stroke="#f3f1ea"/>
+    <path d="M200 400L164 436V500L194 530" stroke="#2f6fe0"/><path d="M200 400L236 436V500L206 530" stroke="#e5413a"/></g>
+    <g stroke="#f3f1ea" stroke-width="3" stroke-linecap="butt"><path d="M196 85.5v-8M196 113.5v-8M196 141.5v-8M196 169.5v-8M196 197.5v-8M88.5 88h-8M88.5 144h-8M88.5 200h-8M88.5 256h-8M161.5 468h-8M238.5 468h8"/></g>
+    <rect x="80" y="26" width="88" height="20" rx="10" fill="#0f1a3a" stroke="#f3f1ea" stroke-width="4"/>
+    <circle cx="200" cy="400" r="18" fill="#0f1a3a" stroke="#f3f1ea" stroke-width="5"/>
+    <rect x="172" y="521" width="56" height="18" rx="9" fill="#0f1a3a" stroke="#f3f1ea" stroke-width="4"/>
+    <text class="big" x="180" y="41">Architect</text>
+    <text x="204" y="82">enclosure</text><text x="204" y="110">acoustic</text><text x="204" y="138">control-ui</text><text x="204" y="166">electronics</text><text x="204" y="194">power</text>
+    <g text-anchor="end"><text x="76" y="92">Web research</text><text x="76" y="148">Sourcing</text><text x="76" y="204">Electronics</text><text x="76" y="260">Firmware</text><text x="148" y="472">Solid build</text><text class="m" x="148" y="488">Boat · 24 s</text></g>
+    <text class="big" x="232" y="405">Integration</text><text x="252" y="472">Assembly</text>
+    <text class="big" x="240" y="535">Review <tspan class="m" dx="4">66/100</tspan></text></g>
+  </svg>
+</section>
+<section class="right">
+  <div class="viewer">
+    <div class="seg"><button class="cur">Iso</button><button>Front</button><button>Top</button><button>Exploded</button></div>
+    <div class="solid"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2fa86a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg><b>179/179</b> valid solids · Boat · 24 s</div>
+<svg class="spk" width="530" height="449" viewBox="-30 -142 215 182" role="img" aria-label="HaloBeat One speaker, three-quarter view">
+<defs>
+<linearGradient id="gt" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+<linearGradient id="gf" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fb)"/><stop offset="1" style="stop-color:var(--ft)"/></linearGradient>
+<linearGradient id="gs"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+<linearGradient id="gk"><stop offset="0" style="stop-color:var(--k2)"/><stop offset=".3" style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:var(--k3)"/></linearGradient>
+<radialGradient id="gsh"><stop offset="0" style="stop-color:var(--shadow);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--shadow);stop-opacity:0"/></radialGradient>
+<pattern id="ph" width="4" height="3.46" patternUnits="userSpaceOnUse"><circle cx="1" cy=".87" r=".9" style="fill:var(--hole)"/><circle cx="3" cy="2.6" r=".9" style="fill:var(--hole)"/></pattern>
+<clipPath id="hull"><path d="M6.8 1.55L94.1 21.35Q100.9 22.9 106.9 19.3L144.9-3.5Q150.9-7.1 150.9-14.1V-96.1Q150.9-103.1 144.1-104.65L56.8-124.45Q50-126 44-122.4L6-99.6Q0-96 0-89V-7Q0 0 6.8 1.55Z"/></clipPath>
+</defs>
+<ellipse cx="90" cy="6" rx="104" ry="26" fill="url(#gsh)"/>
+<g style="fill:var(--foot)"><ellipse cx="19" cy="5.8" rx="5.5" ry="2.4"/><ellipse cx="95" cy="23.6" rx="5.5" ry="2.4"/><ellipse cx="135" cy="4.8" rx="4.6" ry="2.2"/></g>
+<g clip-path="url(#hull)">
+<g transform="matrix(.97 .22 0 -1 0 0)"><rect width="104" height="96" fill="url(#gf)"/><rect x="9" y="9" width="86" height="60" rx="5" style="fill:var(--grille)"/><rect x="9" y="9" width="86" height="60" rx="5" fill="url(#ph)"/><circle cx="52" cy="82" r="1.3" style="fill:var(--led)"/></g>
+<g transform="matrix(.5 -.3 0 -1 100.9 22.9)"><rect width="100" height="96" fill="url(#gs)"/><rect x="72" y="10" width="11" height="4" rx="2" style="fill:var(--port)"/><rect x="73.6" y="11.5" width="7.8" height="1" rx=".5" style="fill:var(--portin)"/></g>
+<g transform="matrix(.97 .22 .5 -.3 0 -96)"><rect width="104" height="100" fill="url(#gt)"/><circle cx="52" cy="50" r="24" fill="none" stroke-width="4.4" style="stroke:var(--groove)"/>
+<circle class="off" cx="76" cy="50" r="1.8"/><circle class="off" cx="72.78" cy="62" r="1.8"/><circle class="off" cx="64" cy="70.78" r="1.8"/><circle class="off" cx="52" cy="74" r="1.8"/><circle class="on" cx="40" cy="70.78" r="1.8"/><circle class="on" cx="31.22" cy="62" r="1.8"/>
+<circle class="on" cx="28" cy="50" r="1.8"/><circle class="on" cx="31.22" cy="38" r="1.8"/><circle class="on" cx="40" cy="29.22" r="1.8"/><circle class="on" cx="52" cy="26" r="1.8"/><circle class="on" cx="64" cy="29.22" r="1.8"/><circle class="on" cx="72.78" cy="38" r="1.8"/>
+<circle cx="53" cy="48.5" r="19.5" style="fill:var(--shadow)" opacity=".3"/><circle cx="52" cy="50" r="17" fill="url(#gk)"/></g>
+<g fill="none" stroke-linecap="round" style="stroke:var(--edge)"><path d="M0-96L100.9-73.1" stroke-width="2" opacity=".85"/><path d="M100.9-73.1L150.9-103.1" stroke-width="1.4" opacity=".5"/><path d="M100.9-73.1V22.9" stroke-width="1.6" opacity=".28"/></g>
+</g>
+<polygon points="56.89,-100.55 93.99,-98.57 93.99,-109.57 56.89,-111.55" fill="url(#gk)"/>
+<g transform="matrix(.97 .22 .5 -.3 0 -107)"><circle cx="52" cy="50" r="17" style="fill:var(--k4)"/><circle cx="52" cy="50" r="14.8" style="fill:var(--k5)"/><rect x="51" y="35.4" width="2" height="7" rx="1" style="fill:var(--led)"/></g>
+</svg>
+    <div class="dims">104 × 96 × 100 mm · 834 g</div>
+    <svg class="axis" width="52" height="52" viewBox="0 0 52 52" fill="none" stroke-width="2" stroke-linecap="round" font-size="9" font-weight="700"><path d="M14 36l19 4.3" stroke="#e5413a"/><path d="M14 36l10-6" stroke="#2f6fe0"/><path d="M14 36V16" stroke="#2fa86a"/><text x="37" y="44" fill="#e5413a" stroke="none">X</text><text x="27" y="28" fill="#2f6fe0" stroke="none">Y</text><text x="11" y="12" fill="#2fa86a" stroke="none">Z</text></svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>179</b><span>Parts</span></div>
+    <div class="stat"><b>$345.33</b><span>BOM cost</span></div>
+    <div class="stat"><b>834 g</b><span>Mass</span></div>
+    <div class="stat"><b>66/100</b><span>Review score</span></div>
+    <button class="sell">List on Creem<span>$19.00</span></button>
+  </div>
+  <div class="dl">
+    <button><i style="background:#e5413a"></i><span><strong>STEP assembly</strong><small>7.5 MB</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button>
+    <button><i style="background:#2f6fe0"></i><span><strong>STL zip</strong><small>1.1 MB</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button>
+    <button><i style="background:#f2a93b"></i><span><strong>GLB</strong><small>1.4 MB</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button>
+    <button><i style="background:#2fa86a"></i><span><strong>Geometry report</strong><small>70 KB</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button>
+  </div>
+</section>
+</main>
+</body>
+</html>
