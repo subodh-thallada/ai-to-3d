@@ -5,11 +5,13 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { nanoid } from "nanoid";
 import { CATALOG, type CommerceOrder, type HealthInfo, type Project } from "@protoforge/shared";
 import { LLM_PROVIDER, MODEL_FAST, MODEL_HEAVY, SERVERLESS, WEB_DIST } from "./config";
+import { FAB_FILES } from "./fabricate";
 import { createCheckout, createProduct, creemMode, verifyRedirect, verifyWebhook } from "./creem";
+import { boatConfigured } from "./boat";
 import { attachPollingStream, attachStream, backlogFor, dropBus } from "./events";
 import { keenableMode, webSearch } from "./keenable";
 import { llmConfigured, llmKeyName } from "./llm";
-import { getLiveProject, isRunning, refineProject, resumeIfStalled, startProject } from "./pipeline";
+import { continueFabrication, fabricateProject, getLiveProject, isRunning, refineProject, resumeIfStalled, startProject } from "./pipeline";
 import type { ProjectStore } from "./store";
 
 
@@ -91,6 +93,7 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
       models: { heavy: MODEL_HEAVY, fast: MODEL_FAST },
       search: keenableMode(),
       payments: creemMode(),
+      sandbox: boatConfigured() ? "boat" : null,
     };
     if (mongoError) info.mongoError = mongoError;
     res.json(info);
@@ -124,6 +127,7 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
     const p = await loadProject(req.params.id);
     if (!p) return void res.status(404).json({ error: "project not found" });
     if (SERVERLESS && p.status === "running") await kick(p);
+    continueFabrication(store, p);
     res.json(p);
   });
 
@@ -257,6 +261,47 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
     res.json({ ok: true, commerce: p.commerce });
   });
 
+  /* ---------------- Manufacturing build (Boat) ---------------- */
+
+  /** (Re)build the CAD model as B-rep solids in a Boat sandbox; progress arrives in project.fabrication. */
+  api.post("/projects/:id/fabricate", async (req, res) => {
+    if (!boatConfigured()) return void res.status(503).json({ error: "BOAT_API_KEY is not configured on the server" });
+    if (isRunning(req.params.id)) return void res.status(409).json({ error: "project is still generating; it builds on Boat when it is done" });
+    const p = await store.get(req.params.id);
+    if (!p) return void res.status(404).json({ error: "project not found" });
+    if (p.status === "running") return void res.status(409).json({ error: "project is still generating" });
+    const f = p.fabrication;
+    if (f && (f.status === "queued" || f.status === "building") && f.leaseUntil && Date.parse(f.leaseUntil) > Date.now()) {
+      return void res.status(409).json({ error: "a build is already running" });
+    }
+    try {
+      res.status(202).json(await fabricateProject(store, p));
+    } catch (err) {
+      res.status(409).json({ error: (err as Error).message });
+    }
+  });
+
+  /** Download a stored manufacturing file (model.step, parts-stl.zip, model.glb, report.json). */
+  api.get("/projects/:id/files/:name", async (req, res) => {
+    const spec = FAB_FILES.find((f) => f.name === req.params.name);
+    if (!spec) return void res.status(404).json({ error: "unknown file" });
+    const file = await store.getFile(req.params.id, spec.name);
+    if (!file) return void res.status(404).json({ error: "file not found; build the project on Boat first" });
+    const p = await store.get(req.params.id);
+    const base = (p?.brief?.name || req.params.id).replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-") || req.params.id;
+    const inline = req.query.inline === "1";
+    // Serve the stored gzip as-is when the client accepts it: keeps big STEP/GLB files under serverless response limits.
+    const gz = file.gzipped && /\bgzip\b/.test(String(req.headers["accept-encoding"] || "")) ? file.gzipped : null;
+    const body = gz || file.data;
+    res.setHeader("Content-Type", file.contentType);
+    if (gz) res.setHeader("Content-Encoding", "gzip");
+    res.setHeader("Vary", "Accept-Encoding");
+    res.setHeader("Content-Length", String(body.length));
+    res.setHeader("Cache-Control", "private, max-age=60");
+    res.setHeader("Content-Disposition", `${inline ? "inline" : "attachment"}; filename="${base}-${spec.name}"`);
+    res.end(body);
+  });
+
   api.get("/projects/:id/logs", async (req, res) => {
     const p = await loadProject(req.params.id);
     if (!p) return void res.status(404).json({ error: "project not found" });
@@ -275,6 +320,7 @@ export function createApp(store: ProjectStore, mongoError?: string, opts: { serv
       logs: () => store.getLogs(p.id, 300),
       onTick: (cur) => {
         if (cur.status === "running") void kick(cur);
+        else continueFabrication(store, cur);
       },
     });
   });

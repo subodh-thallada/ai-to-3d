@@ -17,3 +17,4 @@ export { CadWorkspace } from "./CadWorkspace";
 export type { CadWorkspaceProps } from "./CadWorkspace";
 export { ComponentLibraryPage } from "./ComponentLibraryPage";
 export { ComponentModel, MODEL_COMPONENTS, resolveParams } from "./library";
+export { GlbViewer } from "./GlbViewer";

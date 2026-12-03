@@ -192,7 +192,19 @@ function TabBar({ project, active, onChange }: { project: Project; active: TabId
   );
 }
 
-function TabContent({ project, tab, onTab, onCommerce }: { project: Project; tab: TabId; onTab: (t: TabId) => void; onCommerce: (c: Commerce) => void }) {
+function TabContent({
+  project,
+  tab,
+  onTab,
+  onCommerce,
+  onProject,
+}: {
+  project: Project;
+  tab: TabId;
+  onTab: (t: TabId) => void;
+  onCommerce: (c: Commerce) => void;
+  onProject: (p: Project) => void;
+}) {
   const def = TABS.find((t) => t.id === tab)!;
   const st = stageStatus(project.agents, def.stage);
   const finished = project.status === "done" || project.status === "error";
@@ -216,7 +228,7 @@ function TabContent({ project, tab, onTab, onCommerce }: { project: Project; tab
 
   switch (tab) {
     case "overview":
-      return <OverviewTab project={project} onOpenTab={(t) => onTab(t as TabId)} onCommerce={onCommerce} />;
+      return <OverviewTab project={project} onOpenTab={(t) => onTab(t as TabId)} onCommerce={onCommerce} onProject={onProject} />;
     case "cad":
       return <CadWorkspace model={project.cad!} bom={project.bom} electronics={project.electronics ?? null} className="h-full w-full" />;
     case "electronics":
@@ -327,6 +339,8 @@ export default function ProjectPage() {
     },
     [stream],
   );
+
+  const onProject = useCallback((p: Project) => stream.setProject(p), [stream]);
 
   // Back from Creem's hosted checkout: verify the signed redirect, record the order, then drop the params.
   const [purchase, setPurchase] = useState<{ ok: boolean; message: string } | null>(null);
@@ -454,10 +468,10 @@ export default function ProjectPage() {
           <div role="tabpanel" className={cn("relative min-h-0 flex-1", fullBleed ? "overflow-hidden" : "overflow-y-auto")}>
             {fullBleed ? (
               <div className="absolute inset-0">
-                <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} />
+                <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} onProject={onProject} />
               </div>
             ) : (
-              <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} />
+              <TabContent project={project} tab={tab} onTab={setTab} onCommerce={onCommerce} onProject={onProject} />
             )}
           </div>
         </section>

@@ -57,7 +57,7 @@ function ModelInfo() {
   return (
     <div
       className="hidden items-center gap-2 lg:flex"
-      title={`Inference on ${health.provider === "verda" ? "Verda" : "Anthropic"}${health.anthropic ? "" : " (API key missing on the server)"} · web search: Keenable · payments: ${health.payments ? `Creem (${health.payments})` : "off"}`}
+      title={`Inference on ${health.provider === "verda" ? "Verda" : "Anthropic"}${health.anthropic ? "" : " (API key missing on the server)"} · web search: Keenable · payments: ${health.payments ? `Creem (${health.payments})` : "off"} · CAD build: ${health.sandbox === "boat" ? "Boat sandboxes" : "off"}`}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", health.anthropic ? "bg-ok" : "bg-bad")} />
       {health.provider === "verda" && <span className="text-[10.5px] font-semibold tracking-wide text-ink-dim uppercase">Verda</span>}

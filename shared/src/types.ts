@@ -434,6 +434,72 @@ export interface Project {
   research?: WebResearch[];
   /** Creem listing of the design package and its orders */
   commerce?: Commerce;
+  /** B-rep build of the CAD model in a Boat sandbox: manufacturing files and geometry checks */
+  fabrication?: Fabrication;
+}
+
+export type FabricationFileKind = "step" | "stl-zip" | "glb" | "report";
+
+export interface FabricationFile {
+  /** File name, downloadable at GET /api/projects/:id/files/:name */
+  name: string;
+  kind: FabricationFileKind;
+  /** Bytes */
+  size: number;
+}
+
+/** Two solids that overlap (mm³). `joint` is set when the pair is mated (press fits and threads may overlap on purpose). */
+export interface Interference {
+  a: string;
+  b: string;
+  volume: number;
+  joint?: JointType;
+}
+
+export interface FabricationReport {
+  parts: number;
+  /** Parts that could not be built as solids */
+  failed: number;
+  /** Solids OpenCascade reports as invalid */
+  invalid: number;
+  /** Purchased components exported as their bounding envelope */
+  envelopes: number;
+  totalVolume: number;
+  totalMassG: number;
+  bbox: { min: Vec3; max: Vec3 };
+  /** Largest overlaps first (capped); the full list is in report.json */
+  interferences: Interference[];
+  interferenceCount: number;
+  /** Overlaps between parts that are not mated by a joint */
+  unexpectedCount: number;
+  /** Part pairs whose overlap was computed / candidate pairs that were not (time cap) */
+  pairsChecked: number;
+  pairsSkipped: number;
+  /** Failure messages per part id (first few) */
+  errors: { id: string; error: string }[];
+}
+
+/** CadQuery (OpenCascade) build of the CAD model in a Boat sandbox */
+export interface Fabrication {
+  status: "queued" | "building" | "done" | "error";
+  provider: "boat";
+  sandboxId?: string;
+  /** Detached build process inside the sandbox */
+  processId?: number;
+  /** Saved snapshot the sandbox started from (pre-installed CadQuery) */
+  snapshot?: string;
+  /** The sandbox had to install CadQuery itself (no saved snapshot yet) */
+  installed?: boolean;
+  startedAt: string;
+  finishedAt?: string;
+  /** Invocation currently driving the build, until this time */
+  leaseUntil?: string;
+  files: FabricationFile[];
+  report?: FabricationReport;
+  timings: { bootMs?: number; buildMs?: number; collectMs?: number; totalMs?: number; installS?: number };
+  /** Last lines of the build log */
+  logTail?: string;
+  error?: string;
 }
 
 /** One web search result (Keenable) */
@@ -517,4 +583,6 @@ export interface HealthInfo {
   search: "key" | "public";
   /** Creem payments mode, null when CREEM_API_KEY is not set */
   payments: "live" | "test" | null;
+  /** Sandbox provider that builds manufacturing files, null when BOAT_API_KEY is not set */
+  sandbox: "boat" | null;
 }

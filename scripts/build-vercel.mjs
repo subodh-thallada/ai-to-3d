@@ -16,6 +16,9 @@ const maxDuration = Number(process.env.PF_MAX_DURATION || 300);
 
 const step = (msg) => console.log(`\n▸ ${msg}`);
 
+step("Embedding the CadQuery runner (server/cad/build.py)");
+execSync("node scripts/embed-cad-runner.mjs", { cwd: root, stdio: "inherit" });
+
 step("Building web (vite)");
 execSync("npm run build -w web", { cwd: root, stdio: "inherit" });
 

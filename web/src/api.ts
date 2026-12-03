@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CatalogEntry, Commerce, HealthInfo, LogEvent, Project, ProjectStatus, ProjectSummary, WebResult } from "@protoforge/shared";
+import type { CatalogEntry, Commerce, Fabrication, HealthInfo, LogEvent, Project, ProjectStatus, ProjectSummary, WebResult } from "@protoforge/shared";
 
 /* ------------------------------------------------------------------ */
 /* Typed HTTP client                                                   */
@@ -99,6 +99,16 @@ export function startCheckout(id: string, email?: string): Promise<{ checkoutId:
 /** Confirm a purchase from Creem's signed success redirect; params must keep their URL order. */
 export function confirmPurchase(id: string, params: [string, string][]): Promise<{ ok: true; commerce: Commerce }> {
   return request(`/projects/${encodeURIComponent(id)}/checkout/confirm`, { method: "POST", body: JSON.stringify({ params }) });
+}
+
+/** (Re)build the CAD model as B-rep solids in a Boat sandbox. */
+export function fabricate(id: string): Promise<Fabrication> {
+  return request<Fabrication>(`/projects/${encodeURIComponent(id)}/fabricate`, { method: "POST" });
+}
+
+/** Download URL of a stored manufacturing file (model.step, parts-stl.zip, model.glb, report.json). */
+export function projectFileUrl(id: string, name: string, inline = false): string {
+  return `${BASE}/projects/${encodeURIComponent(id)}/files/${encodeURIComponent(name)}${inline ? "?inline=1" : ""}`;
 }
 
 export function projectStreamUrl(id: string): string {

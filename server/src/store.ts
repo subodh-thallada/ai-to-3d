@@ -2,8 +2,9 @@ import dns from "node:dns";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { MongoClient, type Collection, type Db } from "mongodb";
-import type { LogEvent, Project, ProjectSummary } from "@protoforge/shared";
+import zlib from "node:zlib";
+import { Binary, MongoClient, type Collection, type Db } from "mongodb";
+import type { AgentRun, Fabrication, LogEvent, Project, ProjectSummary } from "@protoforge/shared";
 import { DATA_DIR, SEED_DIR, SERVERLESS } from "./config";
 
 export interface ProjectStore {
@@ -19,8 +20,27 @@ export interface ProjectStore {
   markInterrupted(): Promise<number>;
   /** Atomically take the execution lease of a running project if it is free or expired. */
   acquireLease(id: string, owner: string, until: string): Promise<boolean>;
+  /** Set only project.fabrication (and the fabricate agent's status): a build may finish after the pipeline saved the project. */
+  setFabrication(id: string, fab: Fabrication, agent?: Partial<AgentRun>): Promise<void>;
+  /** Generated files of a project (manufacturing outputs). */
+  putFile(projectId: string, name: string, data: Buffer, contentType: string): Promise<void>;
+  getFile(projectId: string, name: string): Promise<StoredFile | null>;
   close(): Promise<void>;
 }
+
+export interface StoredFile {
+  data: Buffer;
+  contentType: string;
+  size: number;
+  /** The same bytes gzip-compressed, when stored that way (served as Content-Encoding: gzip) */
+  gzipped?: Buffer;
+}
+
+/** Agent id of the Boat CAD build in Project.agents */
+export const FAB_AGENT_ID = "fabricate";
+
+/** MongoDB documents are capped at 16 MB; stored files must fit with room to spare. */
+export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 export function summarize(p: Project): ProjectSummary {
   const cost = (p.bom || []).reduce((s, b) => s + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
@@ -53,17 +73,20 @@ const LOG_CAP = 2000;
 
 type ProjectDoc = Project & { _id: string };
 type LogDoc = LogEvent & { projectId: string };
+type FileDoc = { _id: string; projectId: string; name: string; contentType: string; size: number; gzip: boolean; data: Binary; at: string };
 
 export class MongoStore implements ProjectStore {
   readonly kind = "mongodb" as const;
   private projects: Collection<ProjectDoc>;
   private logs: Collection<LogDoc>;
+  private files: Collection<FileDoc>;
 
   private constructor(private client: MongoClient, db: Db) {
     // MONGODB_PREFIX lets several deployments share one database (e.g. "verda_projects")
     const prefix = process.env.MONGODB_PREFIX || "";
     this.projects = db.collection<ProjectDoc>(`${prefix}projects`);
     this.logs = db.collection<LogDoc>(`${prefix}logs`);
+    this.files = db.collection<FileDoc>(`${prefix}artifacts`);
   }
 
   static async connect(uri: string, dbName: string): Promise<MongoStore> {
@@ -90,6 +113,33 @@ export class MongoStore implements ProjectStore {
       { $set: { lease: { owner, until } } },
     );
     return r.modifiedCount === 1;
+  }
+
+  async setFabrication(id: string, fab: Fabrication, agent?: Partial<AgentRun>): Promise<void> {
+    const set: Record<string, unknown> = { fabrication: fab, updatedAt: new Date().toISOString() };
+    for (const [k, v] of Object.entries(agent || {})) set[`agents.$[fab].${k}`] = v;
+    await this.projects.updateOne({ _id: id }, { $set: set }, agent ? { arrayFilters: [{ "fab.id": FAB_AGENT_ID }] } : {});
+  }
+
+  async putFile(projectId: string, name: string, data: Buffer, contentType: string): Promise<void> {
+    const packed = zlib.gzipSync(data);
+    const gzip = packed.length < data.length * 0.9;
+    const body = gzip ? packed : data;
+    if (body.length > MAX_FILE_BYTES) throw new Error(`${name} is too large to store (${(body.length / 1e6).toFixed(1)} MB)`);
+    const _id = `${projectId}/${name}`;
+    await this.files.replaceOne(
+      { _id },
+      { projectId, name, contentType, size: data.length, gzip, data: new Binary(body), at: new Date().toISOString() },
+      { upsert: true },
+    );
+  }
+
+  async getFile(projectId: string, name: string): Promise<StoredFile | null> {
+    const doc = await this.files.findOne({ _id: `${projectId}/${name}` });
+    if (!doc) return null;
+    const raw = Buffer.from(doc.data.buffer.subarray(0, doc.data.position));
+    if (!doc.gzip) return { data: raw, contentType: doc.contentType, size: doc.size };
+    return { data: zlib.gunzipSync(raw), gzipped: raw, contentType: doc.contentType, size: doc.size };
   }
 
   async list(limit = 50): Promise<ProjectSummary[]> {
@@ -150,6 +200,7 @@ export class MongoStore implements ProjectStore {
   async delete(id: string): Promise<boolean> {
     const r = await this.projects.deleteOne({ _id: id });
     await this.logs.deleteMany({ projectId: id });
+    await this.files.deleteMany({ projectId: id });
     return r.deletedCount > 0;
   }
 
@@ -227,6 +278,38 @@ export class FileStore implements ProjectStore {
     return p ? structuredClone(p) : null;
   }
 
+  async setFabrication(id: string, fab: Fabrication, agent?: Partial<AgentRun>): Promise<void> {
+    const p = this.projects.get(id);
+    if (!p) return;
+    p.fabrication = structuredClone(fab);
+    const a = agent && p.agents.find((x) => x.id === FAB_AGENT_ID);
+    if (a) Object.assign(a, agent);
+    p.updatedAt = new Date().toISOString();
+    this.scheduleWrite();
+  }
+
+  private fileDir(projectId: string): string {
+    return path.join(this.dir, "files", projectId.replace(/[^A-Za-z0-9_-]/g, "_"));
+  }
+
+  async putFile(projectId: string, name: string, data: Buffer, contentType: string): Promise<void> {
+    const dir = this.fileDir(projectId);
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.writeFile(path.join(dir, path.basename(name)), data);
+    await fsp.writeFile(path.join(dir, `${path.basename(name)}.type`), contentType, "utf8");
+  }
+
+  async getFile(projectId: string, name: string): Promise<StoredFile | null> {
+    const file = path.join(this.fileDir(projectId), path.basename(name));
+    try {
+      const data = await fsp.readFile(file);
+      const contentType = await fsp.readFile(`${file}.type`, "utf8").catch(() => "application/octet-stream");
+      return { data, contentType, size: data.length };
+    } catch {
+      return null;
+    }
+  }
+
   async save(project: Project): Promise<void> {
     this.projects.set(project.id, structuredClone(project));
     this.scheduleWrite();
@@ -235,6 +318,7 @@ export class FileStore implements ProjectStore {
   async delete(id: string): Promise<boolean> {
     const had = this.projects.delete(id);
     this.logs.delete(id);
+    await fsp.rm(this.fileDir(id), { recursive: true, force: true }).catch(() => undefined);
     this.scheduleWrite();
     this.scheduleLogWrite();
     return had;

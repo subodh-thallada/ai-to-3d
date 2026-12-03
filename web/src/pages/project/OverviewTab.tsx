@@ -1,18 +1,34 @@
+import { useState } from "react";
 import { ArrowRight, Boxes, Cpu, Crosshair, ShieldAlert, Target } from "lucide-react";
 import type { Commerce, Project } from "@protoforge/shared";
-import { CadViewer } from "../../components/lazy3d";
+import { projectFileUrl } from "../../api";
+import { CadViewer, GlbViewer } from "../../components/lazy3d";
 import { Badge, Card, Metric, SectionTitle } from "../../components/ui";
 import { fmtDims, fmtMass, fmtNum, fmtUsd, fmtVec } from "../../lib/format";
 import { headlineMetrics, scoreColor } from "../../lib/metrics";
+import { FabricationPanel } from "./FabricationPanel";
 import { SellPanel } from "./SellPanel";
 
-export function OverviewTab({ project, onOpenTab, onCommerce }: { project: Project; onOpenTab: (tab: string) => void; onCommerce: (c: Commerce) => void }) {
+export function OverviewTab({
+  project,
+  onOpenTab,
+  onCommerce,
+  onProject,
+}: {
+  project: Project;
+  onOpenTab: (tab: string) => void;
+  onCommerce: (c: Commerce) => void;
+  onProject: (p: Project) => void;
+}) {
   const b = project.brief!;
   const m = headlineMetrics(project);
   const perf = Object.entries(b.requirements?.performance ?? {});
   const functional = b.requirements?.functional ?? [];
   const constraints = b.requirements?.constraints ?? [];
   const hasCad = !!project.cad && project.cad.parts.length > 0;
+  const glb = project.fabrication?.status === "done" ? project.fabrication.files.find((f) => f.kind === "glb") : undefined;
+  const [view, setView] = useState<"design" | "brep">("design");
+  const showBrep = view === "brep" && !!glb;
 
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-5">
@@ -50,7 +66,27 @@ export function OverviewTab({ project, onOpenTab, onCommerce }: { project: Proje
         <Card className="relative h-[340px] overflow-hidden">
           {hasCad ? (
             <>
-              <CadViewer model={project.cad!} autoRotate className="h-full w-full" />
+              {showBrep ? (
+                <GlbViewer url={projectFileUrl(project.id, glb.name, true)} autoRotate className="h-full w-full" />
+              ) : (
+                <CadViewer model={project.cad!} autoRotate className="h-full w-full" />
+              )}
+              {glb && (
+                <div className="absolute top-2.5 left-2.5 inline-flex overflow-hidden rounded-md border border-line-strong bg-panel/90 text-[11.5px] backdrop-blur">
+                  {(["design", "brep"] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setView(v)}
+                      aria-pressed={view === v}
+                      title={v === "brep" ? "The CadQuery/OpenCascade solids built in a Boat sandbox" : "The design as rendered in the browser"}
+                      className={`h-7 px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${view === v ? "bg-panel-3 text-ink" : "text-ink-dim hover:text-ink"}`}
+                    >
+                      {v === "brep" ? "Boat B-rep" : "Design"}
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => onOpenTab("cad")}
@@ -67,6 +103,8 @@ export function OverviewTab({ project, onOpenTab, onCommerce }: { project: Proje
           )}
         </Card>
       </div>
+
+      <FabricationPanel project={project} onProject={onProject} />
 
       <SellPanel project={project} onCommerce={onCommerce} />
 

@@ -5,6 +5,7 @@ import type {
   CadModel,
   CadPart,
   ElectronicsSpec,
+  Fabrication,
   FirmwareSpec,
   LogEvent,
   ProductBrief,
@@ -16,6 +17,8 @@ import type {
 } from "@protoforge/shared";
 import { effortFor, FUNCTION_BUDGET_MS, modelFor, SERVERLESS, type AgentKey } from "./config";
 import { publishDone, publishLog, scheduleSnapshot, setProjectSource } from "./events";
+import { boatConfigured } from "./boat";
+import { fabricationForPrompt, runFabrication, type FabricationDeps } from "./fabricate";
 import { webSearch } from "./keenable";
 import { callStructured, LlmError } from "./llm";
 import {
@@ -39,7 +42,7 @@ import {
 import * as P from "./prompts";
 import { deterministicReview } from "./review";
 import * as S from "./schemas";
-import type { ProjectStore } from "./store";
+import { FAB_AGENT_ID, type ProjectStore } from "./store";
 
 /* ------------------------------------------------------------------ */
 /* Live project registry                                               */
@@ -356,6 +359,7 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
   const aInt = run.agent("integration", "cad", "Integration", "Cross-subsystem joints, position fixes, CAD↔BOM↔netlist links");
   const aAsm = run.agent("assembly", "assembly", "Assembly", "Step-by-step build, wiring, flashing and test instructions");
   const aRev = run.agent("review", "review", "Reviewer", "Deterministic checks plus an engineering design review");
+  const aFab = run.agent(FAB_AGENT_ID, "cad", FAB_AGENT_NAME, FAB_AGENT_ROLE);
   run.touch();
 
   /* ---------------- 1. Architect ---------------- */
@@ -384,7 +388,7 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
     );
   } catch (err) {
     run.fail(aArch, err);
-    for (const a of [aCad, aRes, aSrc, aEl, aFw, aInt, aAsm, aRev]) run.skip(a, "architect failed");
+    for (const a of [aCad, aRes, aSrc, aEl, aFw, aInt, aAsm, aRev, aFab]) run.skip(a, "architect failed");
     if (!project.brief) {
       project.status = "error";
       project.error = `Architect failed: ${(err as Error)?.message || err}`;
@@ -418,6 +422,7 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
       if (refining) {
         delete project.assembly;
         delete project.review;
+        delete project.fabrication;
       }
     }
     project.cad = {
@@ -611,6 +616,15 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
     run.skip(aInt, "no CAD model");
   }
 
+  /* ---------------- 4b. Manufacturing build on Boat, in parallel with assembly and review ---------------- */
+  const fabP = (async () => {
+    if (finished(aFab)) return;
+    if (!boatConfigured()) return run.skip(aFab, "BOAT_API_KEY not set");
+    if (!project.cad?.parts.length) return run.skip(aFab, "no CAD model");
+    const deadline = SERVERLESS ? run.startedAt + FUNCTION_BUDGET_MS - 30_000 : Date.now() + FAB_LOCAL_BUDGET_MS;
+    await runFabricationAgent(run, aFab, deadline, resume);
+  })().catch((err) => run.fail(aFab, err));
+
   /* ---------------- 5. Assembly ---------------- */
   // Give the firmware agent a little time so assembly can include its exact flashing steps.
   if (!finished(aAsm)) await Promise.race([fwP, sleep(15_000)]);
@@ -624,7 +638,10 @@ async function runPipeline(run: Run, opts: RunOptions): Promise<void> {
 
   /* ---------------- 6. Review ---------------- */
   await fwP;
+  // The reviewer also reads the B-rep report (interferences, invalid solids) when the build is done in time.
+  if (!finished(aRev)) await Promise.race([fabP, sleep(FAB_REVIEW_WAIT_MS)]);
   if (!finished(aRev)) await runReview(run, aRev);
+  await fabP;
 
   /* ---------------- Finish ---------------- */
   const ok = Boolean(project.brief && project.cad && project.cad.parts.length);
@@ -857,6 +874,8 @@ function designSummary(p: Project): string {
     if (main) lines.push(`  ${main.path} excerpt:\n${main.content.slice(0, 3500)}`);
   }
   if (p.assembly) lines.push(`Assembly: ${p.assembly.map((s) => `${s.step}. ${s.title}`).join(" | ")}`);
+  const fab = fabricationForPrompt(p.fabrication);
+  if (fab) lines.push(fab);
   const failed = p.agents.filter((a) => a.status === "error").map((a) => `${a.name}: ${a.error}`);
   if (failed.length) lines.push(`Agent failures: ${failed.join("; ")}`);
   return lines.join("\n");
@@ -905,4 +924,124 @@ async function runReview(run: Run, a: AgentRun): Promise<void> {
     project.review = { ...base, summary: "Automated checks only (reviewer agent failed)." };
     run.fail(a, err);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Manufacturing build (Boat)                                          */
+/* ------------------------------------------------------------------ */
+
+const FAB_AGENT_NAME = "Boat CAD build";
+const FAB_AGENT_ROLE = "Compiles the CAD into real solids (CadQuery/OpenCascade) in a Boat sandbox: STEP, STL, GLB, mass and interference checks";
+/** How long the reviewer waits for the B-rep report */
+const FAB_REVIEW_WAIT_MS = 90_000;
+/** Budget of one build when not on serverless (first runs install CadQuery) */
+const FAB_LOCAL_BUDGET_MS = 15 * 60_000;
+
+function fabSummary(f: Fabrication): string {
+  const r = f.report;
+  if (!r) return "built";
+  const t = f.timings.totalMs ? ` in ${r1(f.timings.totalMs / 1000)}s` : "";
+  return `${r.parts - r.failed}/${r.parts} solids, ${Math.round(r.totalMassG)} g, ${r.unexpectedCount} interferences, ${f.files.length} files${t}`;
+}
+
+/** Agent fields for a build state (status / summary / error). */
+function fabAgentPatch(f: Fabrication): Partial<AgentRun> {
+  if (f.status === "done") return { status: "done", endedAt: f.finishedAt || nowIso(), summary: fabSummary(f) };
+  if (f.status === "error") return { status: "error", endedAt: f.finishedAt || nowIso(), error: f.error || "build failed" };
+  return { status: "running", summary: f.status === "building" ? `building in Boat sandbox ${f.sandboxId || ""}`.trim() : "starting a Boat sandbox" };
+}
+
+async function runFabricationAgent(run: Run, a: AgentRun, deadline: number, resume: boolean): Promise<void> {
+  const project = run.project;
+  run.start(a);
+  const deps: FabricationDeps = {
+    log: (level, m) => run.log(level, m, a.id),
+    save: (f) => {
+      project.fabrication = f;
+      run.touch();
+    },
+    putFile: (name, data, ct) => run.store.putFile(project.id, name, data, ct),
+    deadline,
+  };
+  const existing = resume && project.fabrication?.status === "building" ? project.fabrication : undefined;
+  const fab = await runFabrication(project.cad!, deps, existing, project.id.toLowerCase());
+  if (fab.status === "done") run.done(a, fabSummary(fab));
+  else if (fab.status === "error") run.fail(a, new Error(fab.error || "build failed"));
+  else {
+    // Still building at the end of this invocation: continueFabrication() finishes it on a later request.
+    a.summary = fabAgentPatch(fab).summary;
+    run.touch();
+  }
+}
+
+/** Projects whose build this process is driving outside a pipeline */
+const fabActive = new Set<string>();
+
+function driveInBackground(store: ProjectStore, project: Project, model: CadModel, existing?: Fabrication): void {
+  fabActive.add(project.id);
+  const deadline = Date.now() + (SERVERLESS ? FUNCTION_BUDGET_MS - 30_000 : FAB_LOCAL_BUDGET_MS);
+  let last: Fabrication | undefined = existing;
+  const deps: FabricationDeps = {
+    log: (level, message) => {
+      const ev: LogEvent = { ts: nowIso(), level, message, agentId: FAB_AGENT_ID };
+      publishLog(project.id, ev);
+      store.appendLog(project.id, ev).catch(() => undefined);
+      (level === "error" ? console.error : level === "warn" ? console.warn : console.log)(`[${project.id}] ${FAB_AGENT_ID} ${message}`);
+    },
+    save: async (f) => {
+      last = f;
+      await store.setFabrication(project.id, f, fabAgentPatch(f));
+    },
+    putFile: (name, data, ct) => store.putFile(project.id, name, data, ct),
+    deadline,
+  };
+  const p = runFabrication(model, deps, existing, project.id.toLowerCase())
+    .catch(async (err) => {
+      const f: Fabrication = { ...(last || { provider: "boat", startedAt: nowIso(), files: [], timings: {} }), status: "error", error: (err as Error).message };
+      await store.setFabrication(project.id, f, fabAgentPatch(f)).catch(() => undefined);
+    })
+    .finally(() => fabActive.delete(project.id));
+  backgroundRunner(p);
+}
+
+/** Start a new Boat build for a finished project (POST /api/projects/:id/fabricate). */
+export async function fabricateProject(store: ProjectStore, project: Project): Promise<Fabrication> {
+  if (!project.cad?.parts.length) throw new Error("project has no CAD model");
+  if (fabActive.has(project.id)) throw new Error("a build is already running for this project");
+  const fab: Fabrication = { status: "queued", provider: "boat", startedAt: nowIso(), files: [], timings: {} };
+  project.fabrication = fab;
+  const agent = project.agents.find((x) => x.id === FAB_AGENT_ID);
+  if (agent) {
+    agent.status = "running";
+    agent.startedAt = fab.startedAt;
+    agent.summary = "starting a Boat sandbox";
+    delete agent.endedAt;
+    delete agent.error;
+  } else {
+    project.agents.push({ id: FAB_AGENT_ID, stage: "cad", name: FAB_AGENT_NAME, role: FAB_AGENT_ROLE, status: "running", startedAt: fab.startedAt });
+  }
+  project.updatedAt = nowIso();
+  await store.save(project);
+  driveInBackground(store, project, project.cad);
+  return fab;
+}
+
+/**
+ * Continue a build left "building" by an invocation that ran out of time, or mark one that never started as
+ * failed. Returns true when this process took it over.
+ */
+export function continueFabrication(store: ProjectStore, project: Project): boolean {
+  const f = project.fabrication;
+  if (!f || live.has(project.id) || fabActive.has(project.id) || project.status === "running") return false;
+  if (f.status !== "building" && f.status !== "queued") return false;
+  if (f.leaseUntil && Date.parse(f.leaseUntil) > Date.now()) return false;
+  if (f.status === "queued" || !project.cad) {
+    // The invocation that started it died before the sandbox ran the build.
+    if (Date.now() - Date.parse(f.startedAt) < 5 * 60_000) return false;
+    const failed: Fabrication = { ...f, status: "error", error: "the build did not start", finishedAt: nowIso() };
+    void store.setFabrication(project.id, failed, fabAgentPatch(failed)).catch(() => undefined);
+    return false;
+  }
+  driveInBackground(store, project, project.cad, f);
+  return true;
 }

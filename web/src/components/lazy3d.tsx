@@ -7,6 +7,7 @@ import { ErrorBoundary, Spinner } from "./ui";
 
 const CadViewerLazy = lazy(() => import("../cad").then((m) => ({ default: m.CadViewer })));
 const CadWorkspaceLazy = lazy(() => import("../cad").then((m) => ({ default: m.CadWorkspace })));
+const GlbViewerLazy = lazy(() => import("../cad").then((m) => ({ default: m.GlbViewer })));
 const ElectronicsWorkspaceLazy = lazy(() => import("../electronics").then((m) => ({ default: m.ElectronicsWorkspace })));
 
 function Loading({ label }: { label: string }) {
@@ -32,6 +33,16 @@ export function CadWorkspace(props: ComponentProps<typeof CadModule.CadWorkspace
     <ErrorBoundary label="3D CAD workspace">
       <Suspense fallback={<Loading label="Loading CAD workspace…" />}>
         <CadWorkspaceLazy {...props} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+export function GlbViewer(props: ComponentProps<typeof CadModule.GlbViewer>) {
+  return (
+    <ErrorBoundary label="GLB viewer">
+      <Suspense fallback={<Loading label="Loading B-rep model…" />}>
+        <GlbViewerLazy {...props} />
       </Suspense>
     </ErrorBoundary>
   );
